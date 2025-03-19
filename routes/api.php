@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\AsesoresController;
 
-Route::resource('asesoress', AsesoresController::class);
+Route::resource('asesores', AsesoresController::class);
 
 Route::post('/login',[LoginController::class,'authenticate'])->name('Login');
 
