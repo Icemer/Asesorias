@@ -6,8 +6,8 @@ use App\Models\Asesores;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreAsesoresRequest;
 use App\Http\Requests\UpdateAsesoresRequest;
-
-class AsesoresController extends Controller
+//HOLA SOY ACABO DE COMENTAR ESTO
+    class AsesoresController extends Controller
 {
     public function index()
     {
