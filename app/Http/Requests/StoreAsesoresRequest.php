@@ -25,7 +25,7 @@ class StoreAsesoresRequest extends FormRequest
         return [
             'NoCuenta' => [
                 'unique:Asesores,NoCuenta',
-                //'exists:AlumnosUAS,NoCuenta',
+                //'exists:Alumnos,NoCuenta',
                 'max:8',
                 'numeric'
             ],
