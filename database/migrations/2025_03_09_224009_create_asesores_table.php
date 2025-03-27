@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('asesores', function (Blueprint $table) {
             $table->bigIncrements('IdAsesor');
-            $table->char('NoCuenta', length: 10)->unique();
+            $table->integer('NoCuenta');
             $table->string('Nombre');
             $table->tinyInteger('IdFacultad');
             $table->tinyInteger('Semestre');
