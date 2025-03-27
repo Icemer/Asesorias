@@ -15,7 +15,7 @@ return new class extends Migration
             $table->bigIncrements('IdAsesorado');
             $table->integer('NoCuenta');
             $table->string('Nombre');
-            $table->tinyInteger('IdFacultad');
+            $table->foreignId('IdFacultad')->references('IdFacultad')->on('facultades');
             $table->tinyInteger('Semestre');
             $table->timestamps();
         });

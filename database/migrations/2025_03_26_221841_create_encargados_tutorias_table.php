@@ -15,7 +15,7 @@ return new class extends Migration
             $table->bigIncrements('IdEncargadoTutorias');
             $table->integer('NoEmpleado');
             $table->string('Nombre');
-            $table->tinyInteger('IdFacultad');
+            $table->foreignId('IdFacultad')->references('IdFacultad')->on('facultades');
             $table->timestamps();
         });
     }
