@@ -10,7 +10,7 @@ class Asesorados extends Model
     protected $primaryKey = 'IdAsesorado';
 
     protected $fillable = [
-        'NoCuenta', 'Nombre', 'IdFacultad', 'Semestre'
+        'NoCuenta', 'Nombre', 'IdCarrera', 'Semestre'
     ];
 
     protected $hidden = [];

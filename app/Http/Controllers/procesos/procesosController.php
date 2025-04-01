@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Controllers\procesos;
+
+use App\Http\Requests\RegistroUsuarioRequest;
+use App\Models\User;
+use App\Models\Alumnos;
+use App\Models\Asesores;
+use App\Models\Asesorados;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+
+use App\Http\Controllers\Controller;
+
+class ProcesosController extends Controller
+{
+    public function RegistrarUsuario(RegistroUsuarioRequest $request)
+    {
+       
+
+        try {
+            //Se inicia una transaccion donde tiene que completarse todo para que los cambios se guarden en la base de datos, si algo falla no hay cambios
+            DB::beginTransaction();
+
+            // Buscar al alumno por número de cuenta
+            $alumno = Alumnos::where('NoCuenta', $request->no_cuenta)->first();
+
+            if (!$alumno) {
+                return response()->json([
+                    'error' => 'Alumno no encontrado en la base de datos.'
+                ], 404);
+            }
+
+            // Construir nombre completo
+            $nombreCompleto = "{$alumno->Nombre} {$alumno->ApellidoPaterno} {$alumno->ApellidoMaterno}";
+
+            // Crear usuario
+            $user = User::create([
+                'name' => $nombreCompleto,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'NoCuenta' => $request->no_cuenta
+            ]);
+
+            // Registrar como asesor o asesorado
+            if ($request->boolean('asesor')) {
+                Asesores::create([
+                    'NoCuenta' => $request->no_cuenta,
+                    'Nombre' => $nombreCompleto,
+                    'Semestre' => $alumno->Semestre,
+                    'IdCarrera' => $alumno->IdCarrera
+                ]);
+            } elseif ($request->boolean('asesorado')) {
+                Asesorados::create([
+                    'NoCuenta' => $request->no_cuenta,
+                    'Nombre' => $nombreCompleto,
+                    'Semestre' => $alumno->Semestre,
+                    'IdCarrera' => $alumno->IdCarrera
+                ]);
+            }
+            //Se hacen los cambios en la BD
+            DB::commit();
+
+            return response()->json([
+                'mensaje' => 'Usuario registrado exitosamente.',
+                'usuario' => $user
+            ], 201);
+            //Si hay alguna excepcion se hace rollBack
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'error' => 'Error al registrar el usuario.',
+                'detalles' => $e->getMessage()
+            ], 500);
+        }
+    }
+}
