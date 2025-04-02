@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('asesorias', function (Blueprint $table) {
             $table->bigIncrements('IdAsesoria');
-            $table->foreignId('IdAsesor')->references('IdCarrera')->on('asesores');
-            $table->foreignId('IdAsesorado')->references('IdAsesorado')->on('sesorados');
+            $table->foreignId('IdAsesor')->references('IdAsesor')->on('asesores');
+            $table->foreignId('IdAsesorado')->references('IdAsesorado')->on('asesorados');
             $table->foreignId('IdCarrera')->references('IdCarrera')->on('carreras');
             $table->foreignId('IdMateria')->references('IdMateria')->on('materias');
             $table->date('Fecha');
