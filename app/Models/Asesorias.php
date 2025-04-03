@@ -10,7 +10,7 @@ class Asesorias extends Model
     protected $primaryKey = 'IdAsesoria';
 
     protected $fillable = [
-        'IdAsesor', 'IdAsesorado', 'IdCarrera', 'IdMateria', 'Fecha'
+        'IdAsesor', 'IdAsesorado', 'IdCarrera', 'IdMateria', 'Fecha', 'Evidencia', 'ConfirmacionEvidencia'
     ];
 
     protected $hidden = [];
