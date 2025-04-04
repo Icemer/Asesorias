@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('horarios_asesor', function (Blueprint $table) {
             $table->bigIncrements('IdHorarioAsesor');
             $table->foreignId('IdAsesor')->references('IdAsesor')->on('asesores');
-            $table->time('Hora', precision: 0);
+            $table->time('HoraInicial', precision: 0);
+            $table->time('HoraFinal', precision: 0);
             $table->timestamps();
         });
     }
