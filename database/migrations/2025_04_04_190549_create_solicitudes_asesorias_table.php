@@ -16,8 +16,7 @@ return new class extends Migration
             $table->foreignId('IdAsesorado')->references('IdAsesorado')->on('asesorados');
             $table->foreignId('IdAsesor')->references('IdAsesor')->on('asesores');
             $table->date('Dia');
-            $table->time('HoraInicial', precision: 0);
-            $table->time('HoraFinal', precision: 0);
+            $table->foreignId('IdHorarioAsesor')->references('IdHorarioAsesor')->on('horarios_asesor');
             $table->boolean('ConfirmacionSolicitud');
             $table->timestamps();
         });
