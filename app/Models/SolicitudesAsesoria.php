@@ -10,7 +10,7 @@ class SolicitudesAsesoria extends Model
     protected $primaryKey = 'IdSolicitudAsesoria';
 
     protected $fillable = [
-        'IdAsesorado','IdAsesor','Dia','HoraInicial','HoraFinal','ConfirmacionSolicitud'
+        'IdAsesorado','IdAsesor','Dia','IdHorarioAsesor','ConfirmacionSolicitud'
     ];
 
     protected $hidden = [];
