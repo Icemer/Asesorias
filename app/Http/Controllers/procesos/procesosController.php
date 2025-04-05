@@ -45,12 +45,22 @@ class ProcesosController extends Controller
 
             // Registrar como asesor o asesorado
             if ($request->boolean('asesor')) {
-                Asesores::create([
+                // Crear al asesor y obtener el ID
+                $asesor = Asesores::create([
                     'NoCuenta' => $request->no_cuenta,
                     'Nombre' => $nombreCompleto,
                     'Semestre' => $alumno->Semestre,
                     'IdCarrera' => $alumno->IdCarrera
                 ]);
+            // Guardar materias seleccionadas si existen
+            if ($request->has('materias') && is_array($request->materias)) {
+                foreach ($request->materias as $idMateria) {
+                    DB::table('materias_asesor')->insert([
+                        'IdAsesor' => $asesor->IdAsesor,
+                        'IdMateria' => $idMateria
+            ]);
+                }
+            }
             } elseif ($request->boolean('asesorado')) {
                 Asesorados::create([
                     'NoCuenta' => $request->no_cuenta,
