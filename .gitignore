@@ -18,3 +18,6 @@ yarn-error.log
 /.idea
 /.vscode
 /config/cors.php
+/database/testing_migrations
+/tests
+/database/Seeders
