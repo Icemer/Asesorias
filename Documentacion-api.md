@@ -3,31 +3,32 @@
 Esta documentación describe los endpoints disponibles en la API desarrollada con Laravel.
 
 ---
-## 📚 Tabla de Contenido
 
-- [📦 Base de Datos](#base-de-datos)
+## 📚Tabla de Contenido
+
+- [📦Base de Datos](#base-de-datos)
   - [Tabla `users`](#tabla-users)
   - [Tabla `asesores`](#tabla-asesores)
+  - [Tabla `asesorados`](#tabla-asesorados)
   - [Tabla `materias`](#tabla-materias)
   - [Tabla `materias_asesor`](#tabla-materias_asesor)
   - [Tabla `horarioasesor`](#tabla-horarioasesor)
   - [Tabla `asesorias`](#tabla-asesorias)
   - [Tabla `solicitudasesoria`](#tabla-solicitudasesoria)
+  - [Tabla `encargadotutorias`](#tabla-encargadotutorias)
 
-- [🌐 Endpoints de la API](#endpoints-de-la-api)
+- [🌐Endpoints de la API](#endpoints-de-la-api)
   - [`POST /api/usuarios`](#post-apiusuarios)
   - [`GET /api/materias-aprobadas`](#get-apimaterias-aprobadas)
-  - [`GET /api/asesores`](#get-apiasesores)
 
-- [🧪 Pruebas Unitarias](#pruebas-unitarias)
+- [🧪Pruebas Unitarias](#pruebas-unitarias)
 
-- [🛠 To-Do List del Proyecto](#to-do-list-del-proyecto)
+---
 
-
-# 🗂️ Estado del proyecto - Sistema de Asesorías 10/04/2025
+## 🗂️ Estado del proyecto - Sistema de Asesorías (10/04/2025)
 
 | 🟢 Hecho | 🟡 En proceso | 🔴 Por hacer |
-|---------|---------------|--------------|
+|-------|------------|-----------|
 | Registro de usuario (asesor o asesorado) | Documentación de todas las tablas en Markdown | Endpoint para registrar horarios disponibles |
 | Endpoint `/materias-aprobadas` | Estándar de respuestas con `ApiResponse` | Endpoint para agendar asesorías |
 | Endpoint `/usuarios` con guardado en `materias_asesor` | Tests automáticos para `/asesores` | Implementar login y autenticación |
@@ -35,31 +36,29 @@ Esta documentación describe los endpoints disponibles en la API desarrollada co
 | Frontend funcional para registro con selección de materias | | Endpoint para enviar comentarios y calificaciones |
 | Tests para registro exitoso y errores | | Endpoint para listar asesorías agendadas |
 
+---
 
+## Base de Datos
 
-# 📦 Base de Datos
+### Tabla: users
 
-Aquí se describen todas las tablas utilizadas en el sistema de asesorías, incluyendo campos, tipos de datos, claves y relaciones.
-### 📋 Tabla: `users`
-
-| Campo             | Tipo de dato      | Clave | Nulo | Descripción                                       |
-|------------------|-------------------|-------|------|--------------------------------------------------|
+| Campo             | Tipo de dato        | Clave | Nulo | Descripción                                       |
+|------------------|---------------------|-------|------|--------------------------------------------------|
 | `id`             | BIGINT(20) UNSIGNED | PK    | No   | Identificador único del usuario (auto increment) |
-| `NoCuenta`       | VARCHAR(8)        |       | No   | Número de cuenta del alumno                      |
-| `name`           | VARCHAR(255)      |       | No   | Nombre completo del usuario                      |
-| `email`          | VARCHAR(255)      | UQ    | No   | Correo electrónico (único)                       |
-| `email_verified_at` | TIMESTAMP      |       | Sí   | Fecha de verificación del correo (nullable)      |
-| `password`       | VARCHAR(255)      |       | No   | Contraseña cifrada                               |
-| `remember_token` | VARCHAR(100)      |       | Sí   | Token de sesión para recordar login              |
-| `created_at`     | TIMESTAMP         |       | Sí   | Fecha de creación del registro                   |
-| `updated_at`     | TIMESTAMP         |       | Sí   | Fecha de última actualización del registro       |
+| `NoCuenta`       | VARCHAR(8)          |       | No   | Número de cuenta del alumno                      |
+| `name`           | VARCHAR(255)        |       | No   | Nombre completo del usuario                      |
+| `email`          | VARCHAR(255)        | UQ    | No   | Correo electrónico (único)                       |
+| `email_verified_at` | TIMESTAMP         |       | Sí   | Fecha de verificación del correo                 |
+| `password`       | VARCHAR(255)        |       | No   | Contraseña cifrada                               |
+| `remember_token` | VARCHAR(100)        |       | Sí   | Token de sesión                                  |
+| `created_at`     | TIMESTAMP           |       | Sí   | Fecha de creación del registro                   |
+| `updated_at`     | TIMESTAMP           |       | Sí   | Fecha de última modificación del registro        |
 
-
-### 📋 Tabla: `asesorados`
+### Tabla: asesorados
 
 | Campo          | Tipo de dato        | Clave | Nulo | Descripción                                     |
 |----------------|---------------------|-------|------|------------------------------------------------|
-| `IdAsesorado`  | BIGINT(20) UNSIGNED | PK    | No   | Identificador único del asesorado (auto increment) |
+| `IdAsesorado`  | BIGINT(20) UNSIGNED | PK    | No   | Identificador único del asesorado              |
 | `NoCuenta`     | INT(11)             |       | No   | Número de cuenta del alumno asesorado          |
 | `Nombre`       | VARCHAR(255)        |       | No   | Nombre completo del asesorado                  |
 | `IdCarrera`    | BIGINT(20) UNSIGNED | FK    | No   | Carrera a la que pertenece                     |
@@ -67,87 +66,87 @@ Aquí se describen todas las tablas utilizadas en el sistema de asesorías, incl
 | `created_at`   | TIMESTAMP           |       | Sí   | Fecha de creación del registro                 |
 | `updated_at`   | TIMESTAMP           |       | Sí   | Fecha de última modificación                   |
 
-### 📋 Tabla: `asesores`
+### Tabla: asesores
 
 | Campo        | Tipo de dato        | Clave | Nulo | Descripción                                     |
 |--------------|---------------------|-------|------|------------------------------------------------|
-| `IdAsesor`   | BIGINT(20) UNSIGNED | PK    | No   | Identificador único del asesor (auto increment) |
-| `NoCuenta`   | CHAR(10)            | UQ    | No   | Número de cuenta del alumno asesor             |
+| `IdAsesor`   | BIGINT(20) UNSIGNED | PK    | No   | Identificador único del asesor                 |
+| `NoCuenta`   | CHAR(10)            | UQ    | No   | Número de cuenta del asesor                    |
 | `Nombre`     | VARCHAR(255)        |       | No   | Nombre completo del asesor                     |
 | `IdCarrera`  | BIGINT(20) UNSIGNED | FK    | No   | Carrera a la que pertenece                     |
 | `Semestre`   | TINYINT(4)          |       | No   | Semestre actual del asesor                     |
 | `created_at` | TIMESTAMP           |       | Sí   | Fecha de creación del registro                 |
 | `updated_at` | TIMESTAMP           |       | Sí   | Fecha de última modificación                   |
 
-### 📋 Tabla: `asesorias`
+### Tabla: materias_asesor
 
-| Campo         | Tipo de dato        | Clave | Nulo | Descripción                                          |
-|---------------|---------------------|-------|------|-----------------------------------------------------|
-| `IdAsesoria`  | BIGINT(20) UNSIGNED | PK    | No   | Identificador único de la asesoría (auto increment) |
-| `IdAsesor`    | BIGINT(20) UNSIGNED | FK    | No   | Relación con el asesor que imparte la asesoría      |
-| `IdAsesorado` | BIGINT(20) UNSIGNED | FK    | No   | Relación con el asesorado que recibe la asesoría    |
-| `IdCarrera`   | BIGINT(20) UNSIGNED | FK    | No   | Carrera relacionada con la asesoría                 |
-| `IdMateria`   | BIGINT(20) UNSIGNED | FK    | No   | Materia que se está asesorando                      |
-| `Fecha`       | DATE                |       | No   | Fecha programada para la asesoría                   |
-| `created_at`  | TIMESTAMP           |       | Sí   | Fecha de creación del registro                      |
-| `updated_at`  | TIMESTAMP           |       | Sí   | Fecha de última modificación                        |
+| Campo              | Tipo de dato        | Clave | Nulo | Descripción                                           |
+|--------------------|---------------------|-------|------|------------------------------------------------------|
+| `IdMateriaAsesor`  | BIGINT(20) UNSIGNED | PK    | No   | Identificador del registro                          |
+| `IdMateria`        | BIGINT(20) UNSIGNED | FK    | No   | Materia que el asesor puede impartir               |
+| `IdAsesor`         | BIGINT(20) UNSIGNED | FK    | No   | Asesor que imparte la materia                      |
+| `created_at`       | TIMESTAMP           |       | Sí   | Fecha de creación                                   |
+| `updated_at`       | TIMESTAMP           |       | Sí   | Fecha de última modificación                       |
 
-### 📋 Tabla: `encargadotutorias`
+### Tabla: horarioasesor
 
-| Campo               | Tipo de dato        | Clave | Nulo | Descripción                                             |
-|---------------------|---------------------|-------|------|--------------------------------------------------------|
-| `IdEncargadoTutorias` | BIGINT(20) UNSIGNED | PK    | No   | Identificador único del encargado (auto increment)     |
-| `NoEmpleado`        | INT(11)              |       | No   | Número de empleado del encargado                       |
-| `Nombre`            | VARCHAR(255)         |       | No   | Nombre completo del encargado                          |
-| `IdFacultad`        | BIGINT(20) UNSIGNED  | FK    | No   | Relación con la tabla `facultades`                     |
-| `created_at`        | TIMESTAMP            |       | Sí   | Fecha de creación del registro                         |
-| `updated_at`        | TIMESTAMP            |       | Sí   | Fecha de última modificación del registro              |
+| Campo             | Tipo de dato        | Clave | Nulo | Descripción                                         |
+|-------------------|---------------------|-------|------|----------------------------------------------------|
+| `IdHorarioAsesor` | BIGINT(20) UNSIGNED | PK    | No   | Identificador del horario                          |
+| `IdAsesor`        | BIGINT(20) UNSIGNED | FK    | No   | Asesor relacionado                                 |
+| `HoraInicial`     | TIME                |       | No   | Hora de inicio                                     |
+| `HoraFinal`       | TIME                |       | No   | Hora de finalización                               |
+| `created_at`      | TIMESTAMP           |       | Sí   | Fecha de creación                                  |
+| `updated_at`      | TIMESTAMP           |       | Sí   | Fecha de última modificación                       |
 
-### 📋 Tabla: `horarioasesor`
+### Tabla: asesorias
 
-| Campo             | Tipo de dato        | Clave | Nulo | Descripción                                           |
-|-------------------|---------------------|-------|------|------------------------------------------------------|
-| `IdHorarioAsesor` | BIGINT(20) UNSIGNED | PK    | No   | Identificador único del horario (auto increment)     |
-| `IdAsesor`        | BIGINT(20) UNSIGNED | FK    | No   | Relación con el asesor que define el horario         |
-| `HoraInicial`     | TIME                |       | No   | Hora en la que inicia la asesoría                    |
-| `HoraFinal`       | TIME                |       | No   | Hora en la que termina la asesoría                   |
-| `created_at`      | TIMESTAMP           |       | Sí   | Fecha de creación del registro                       |
-| `updated_at`      | TIMESTAMP           |       | Sí   | Fecha de última modificación                         |
+| Campo         | Tipo de dato        | Clave | Nulo | Descripción                                           |
+|---------------|---------------------|-------|------|------------------------------------------------------|
+| `IdAsesoria`  | BIGINT(20) UNSIGNED | PK    | No   | Identificador de la asesoría                         |
+| `IdAsesor`    | BIGINT(20) UNSIGNED | FK    | No   | Asesor asignado                                      |
+| `IdAsesorado` | BIGINT(20) UNSIGNED | FK    | No   | Asesorado asignado                                   |
+| `IdCarrera`   | BIGINT(20) UNSIGNED | FK    | No   | Carrera relacionada                                  |
+| `IdMateria`   | BIGINT(20) UNSIGNED | FK    | No   | Materia de la asesoría                               |
+| `Fecha`       | DATE                |       | No   | Fecha de la asesoría                                 |
+| `created_at`  | TIMESTAMP           |       | Sí   | Fecha de creación                                    |
+| `updated_at`  | TIMESTAMP           |       | Sí   | Fecha de última modificación                         |
 
-### 📋 Tabla: `materias_asesor`
-
-| Campo              | Tipo de dato        | Clave | Nulo | Descripción                                               |
-|--------------------|---------------------|-------|------|------------------------------------------------------------|
-| `IdMateriaAsesor`  | BIGINT(20) UNSIGNED | PK    | No   | Identificador único del registro (auto increment)          |
-| `IdMateria`        | BIGINT(20) UNSIGNED | FK    | No   | Relación con la materia que el asesor puede impartir       |
-| `IdAsesor`         | BIGINT(20) UNSIGNED | FK    | No   | Relación con el asesor que imparte la materia              |
-| `created_at`       | TIMESTAMP           |       | Sí   | Fecha de creación del registro                             |
-| `updated_at`       | TIMESTAMP           |       | Sí   | Fecha de última modificación                               |
-
-### 📋 Tabla: `solicitudasesoria`
+### Tabla: solicitudasesoria
 
 | Campo                  | Tipo de dato        | Clave | Nulo | Descripción                                                 |
-|------------------------|---------------------|-------|------|------------------------------------------------------------|
-| `IdSolicitudAsesoria`  | BIGINT(20) UNSIGNED | PK    | No   | Identificador único de la solicitud (auto increment)        |
-| `IdAsesorado`          | BIGINT(20) UNSIGNED | FK    | No   | Relación con el asesorado que realiza la solicitud          |
-| `IdAsesor`             | BIGINT(20) UNSIGNED | FK    | No   | Relación con el asesor al que se solicita la asesoría       |
-| `Dia`                  | DATE                |       | No   | Día propuesto para la asesoría                              |
-| `HoraInicial`          | TIME                |       | No   | Hora de inicio de la asesoría solicitada                    |
-| `HoraFinal`            | TIME                |       | No   | Hora de fin de la asesoría solicitada                       |
-| `ConfirmacionSolicitud`| TINYINT(1)          |       | No   | Confirmación del asesor (1 = confirmada, 0 = pendiente/rechazada) |
-| `created_at`           | TIMESTAMP           |       | Sí   | Fecha de creación del registro                              |
-| `updated_at`           | TIMESTAMP           |       | Sí   | Fecha de última modificación del registro                   |
+|------------------------|---------------------|-------|------|--------------------------------------------------------------|
+| `IdSolicitudAsesoria`  | BIGINT(20) UNSIGNED | PK    | No   | ID de la solicitud                                           |
+| `IdAsesorado`          | BIGINT(20) UNSIGNED | FK    | No   | Asesorado que solicita                                       |
+| `IdAsesor`             | BIGINT(20) UNSIGNED | FK    | No   | Asesor solicitado                                            |
+| `Dia`                  | DATE                |       | No   | Día propuesto                                                |
+| `HoraInicial`          | TIME                |       | No   | Hora de inicio                                               |
+| `HoraFinal`            | TIME                |       | No   | Hora de fin                                                  |
+| `ConfirmacionSolicitud`| TINYINT(1)          |       | No   | Confirmación del asesor (1 = sí, 0 = no)                     |
+| `created_at`           | TIMESTAMP           |       | Sí   | Fecha de creación                                            |
+| `updated_at`           | TIMESTAMP           |       | Sí   | Fecha de última modificación                                 |
 
-# 🌐 Endpoints de la API
+### Tabla: encargadotutorias
 
-A continuación se describen los endpoints disponibles en la API, el formato de las solicitudes y las posibles respuestas.
+| Campo               | Tipo de dato        | Clave | Nulo | Descripción                                              |
+|---------------------|---------------------|-------|------|-----------------------------------------------------------|
+| `IdEncargadoTutorias` | BIGINT(20) UNSIGNED | PK    | No   | ID del encargado                                          |
+| `NoEmpleado`        | INT(11)              |       | No   | Número de empleado                                        |
+| `Nombre`            | VARCHAR(255)         |       | No   | Nombre completo                                           |
+| `IdFacultad`        | BIGINT(20) UNSIGNED  | FK    | No   | Facultad relacionada                                      |
+| `created_at`        | TIMESTAMP            |       | Sí   | Fecha de creación                                         |
+| `updated_at`        | TIMESTAMP            |       | Sí   | Fecha de última modificación                              |
 
-## 🔐 POST /api/usuarios
+---
 
-### 📝 Descripción:
+## Endpoints de la API
+
+### POST /api/usuarios
+
+#### Descripción:
 Registra un nuevo usuario como asesor o asesorado.
 
-### 📥 Request (JSON body):
+#### Request (JSON body):
 ```json
 {
   "no_cuenta": "20231234",
@@ -155,36 +154,21 @@ Registra un nuevo usuario como asesor o asesorado.
   "password": "12345678",
   "asesor": true,
   "asesorado": false,
-  "materias": [1, 3, 5] // Solo si el usuario es asesor
+  "materias": [1, 3, 5]
 }
 ```
+##  GET /api/materias-aprobadas
 
-### ✅ Respuesta Exitosa:
-```json
-{
-    "mensaje": "Usuario registrado exitosamente.",
-    "usuario": {
-        "name": "Camila Ortiz Díaz",
-        "email": "alumno@ejeqqqqm1plaaa0o.com",
-        "NoCuenta": "11252463",
-        "updated_at": "2025-04-05T21:39:51.000000Z",
-        "created_at": "2025-04-05T21:39:51.000000Z",
-        "id": 12
-    }
-}
-```
-## 🔍 GET /api/materias-aprobadas
-
-### 📝 Descripción:
+###  Descripción:
 Obtiene las materias en las que el asesor tiene la calificacione necesaria para dar asesorias
 
-### 📥 Request (URL):
+###  Request (URL):
 ```
 GET /api/materias-aprobadas?Nocuenta=20231234
 
 ```
 
-### ✅ Respuesta Exitosa:
+### Respuesta Exitosa:
 ```json
 
 [
