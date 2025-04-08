@@ -20,4 +20,4 @@ yarn-error.log
 /config/cors.php
 /database/testing_migrations
 /tests
-/database/Seeders
+/database/seeders
