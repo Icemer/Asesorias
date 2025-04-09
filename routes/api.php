@@ -26,3 +26,4 @@ Route::post('/usuarios', [ProcesosController::class, 'RegistrarUsuario']);
 Route::get('/materias-aprobadas', [AsesoresController::class, 'materiasAprobadas']);
 
 Route::post('/RegistrarHorariosAsesor', [ProcesosController::class, 'RegistrarHorarioAsesor'])->middleware('auth:sanctum');
+Route::post('/RegistrarSolicitarAsesoria', [ProcesosController::class, 'RegistrarSolicitarAsesoria'])->middleware('auth:sanctum');
