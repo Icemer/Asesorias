@@ -24,3 +24,5 @@ Route::get('/user', function (Request $request) {
 Route::post('/usuarios', [ProcesosController::class, 'RegistrarUsuario']);
 
 Route::get('/materias-aprobadas', [AsesoresController::class, 'materiasAprobadas']);
+
+Route::post('/RegistrarHorariosAsesor', [ProcesosController::class, 'RegistrarHorarioAsesor'])->middleware('auth:sanctum');

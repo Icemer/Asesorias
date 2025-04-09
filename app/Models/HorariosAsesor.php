@@ -10,7 +10,7 @@ class HorariosAsesor extends Model
     protected $primaryKey = 'IdHorarioAsesor';
 
     protected $fillable = [
-        'IdAsesor', 'Hora'
+        'IdAsesor', 'HoraInicial', 'HoraFinal'
     ];
 
     protected $hidden = [];
