@@ -4,11 +4,13 @@ namespace App\Http\Controllers\procesos;
 
 use App\Http\Requests\RegistroUsuarioRequest;
 use App\Http\Requests\RegistrarHorarioAsesorRequest;
+use App\Http\Requests\RegistrarSolicitarAsesoriaRequest;
 use App\Models\User;
 use App\Models\Alumnos;
 use App\Models\Asesores;
 use App\Models\Asesorados;
 use App\Models\HorariosAsesor;
+use App\Models\SolicitudesAsesoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
@@ -101,7 +103,7 @@ class ProcesosController extends Controller
             $Asesor = Asesores::where('NoCuenta', $NoCuenta)->first();
             $IdAsesor = $Asesor->IdAsesor;
 
-            // Crear Horario    Asesor
+            // Crear Horario Asesor
             $HorarioAsesor = HorariosAsesor::create([
                 'IdAsesor' => $IdAsesor,
                 'HoraInicial' => $request->HoraInicial,
@@ -120,6 +122,46 @@ class ProcesosController extends Controller
             DB::rollBack();
             return response()->json([
                 'error' => 'Error al registrar el horario.',
+                'detalles' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    //Procesos Solicitar Asesorias ----------------------------------------------------------------------------------------------------------------------------------
+    public function RegistrarSolicitarAsesoria(RegistrarSolicitarAsesoriaRequest $request)
+    {
+        
+        try {
+            //Se inicia una transaccion donde tiene que completarse todo para que los cambios se guarden en la base de datos, si algo falla no hay cambios
+            DB::beginTransaction();
+
+            //Buscamos el NoCuenta para traer el IdAsesorado
+            $NoCuenta = Auth::user()->NoCuenta;
+
+            $Asesorado = Asesorados::where('NoCuenta', $NoCuenta)->first();
+            $IdAsesorado = $Asesorado->IdAsesorado;
+
+            // Crear Solicitar Asesoria
+            $SolicitarAsesoria = SolicitudesAsesoria::create([
+                'IdAsesorado' => $IdAsesorado,
+                'IdAsesor' => $request->IdAsesor,
+                'Dia' => $request->Dia,
+                'IdHorarioAsesor' => $request->IdHorarioAsesor,
+                'ConfirmacionSolicitud' => 0,
+            ]);
+
+            //Se hacen los cambios en la BD
+            DB::commit();
+
+            return response()->json([
+                'mensaje' => 'Solicitud registrada exitosamente.',
+                'Solicitud' => $SolicitarAsesoria
+            ], 201);
+            //Si hay alguna excepcion se hace rollBack
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'error' => 'Error al registrar la asesoria.',
                 'detalles' => $e->getMessage()
             ], 500);
         }
