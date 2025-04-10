@@ -1,65 +1,246 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📚 Documentación de la API – Sistema de Asesorías Universitarias
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Esta documentación describe los endpoints disponibles en la API desarrollada con Laravel.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 📚Tabla de Contenido
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- [📦Base de Datos](#base-de-datos)
+  - [Tabla `users`](#tabla-users)
+  - [Tabla `asesores`](#tabla-asesores)
+  - [Tabla `asesorados`](#tabla-asesorados)
+  - [Tabla `materias`](#tabla-materias)
+  - [Tabla `materias_asesor`](#tabla-materias_asesor)
+  - [Tabla `horarioasesor`](#tabla-horarioasesor)
+  - [Tabla `asesorias`](#tabla-asesorias)
+  - [Tabla `solicitudasesoria`](#tabla-solicitudasesoria)
+  - [Tabla `encargadotutorias`](#tabla-encargadotutorias)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- [🌐Endpoints de la API](#endpoints-de-la-api)
+  - [`POST /api/usuarios`](#post-apiusuarios)
+  - [`GET /api/materias-aprobadas`](#get-apimaterias-aprobadas)
+  - [`POST /api/RegistrarHorariosAsesor`](#post-apiregistrarhorariosasesor)
+  - [`POST /api/RegistrarSolicitarAsesoria`](#post-apiregistrarsolicitarasesoria)
 
-## Learning Laravel
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 🗂️ Estado del proyecto - Sistema de Asesorías (10/04/2025)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| 🟢 Hecho | 🟡 En proceso | 🔴 Por hacer |
+|-------|------------|-----------|
+| Estructuramos la BD | Confirmación de la solicitud (genera registro en asesorias) | Endpoint para Subir Evidencia |
+| Endpoint `/materias-aprobadas` | DELETE HorariosAsesor | Endpoint para confirmar evidencia |
+| Endpoint `/usuarios` con guardado en `materias_asesor` | DELETE MateriasAsesor | Reportes asesorados |
+| Endpoint para registrar horarios disponibles `/RegistrarHorariosAsesor`|DELETE SolicitudesAsesoria (asesorado) | Implementar sistema de notificaciones |
+| Endpoint para agendar asesorías`/RegistrarSolicitarAsesoria` |Reporte HorariosAsesor | Middlewares para proteccion de rutas segun el rol  |
+| Endpoint `/login` | Reporte MateriasAsesor|  
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Base de Datos
 
-## Contributing
+### Tabla: users
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Campo             | Tipo de dato        | Clave | Nulo | Descripción                                       |
+|------------------|---------------------|-------|------|--------------------------------------------------|
+| `id`             | BIGINT(20) UNSIGNED | PK    | No   | Identificador único del usuario (auto increment) |
+| `NoCuenta`       | VARCHAR(8)          |       | No   | Número de cuenta del alumno                      |
+| `name`           | VARCHAR(255)        |       | No   | Nombre completo del usuario                      |
+| `email`          | VARCHAR(255)        | UQ    | No   | Correo electrónico (único)                       |
+| `email_verified_at` | TIMESTAMP         |       | Sí   | Fecha de verificación del correo                 |
+| `password`       | VARCHAR(255)        |       | No   | Contraseña cifrada                               |
+| `remember_token` | VARCHAR(100)        |       | Sí   | Token de sesión                                  |
+| `created_at`     | TIMESTAMP           |       | Sí   | Fecha de creación del registro                   |
+| `updated_at`     | TIMESTAMP           |       | Sí   | Fecha de última modificación del registro        |
 
-## Code of Conduct
+### Tabla: asesorados
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Campo          | Tipo de dato        | Clave | Nulo | Descripción                                     |
+|----------------|---------------------|-------|------|------------------------------------------------|
+| `IdAsesorado`  | BIGINT(20) UNSIGNED | PK    | No   | Identificador único del asesorado              |
+| `NoCuenta`     | INT(11)             |       | No   | Número de cuenta del alumno asesorado          |
+| `Nombre`       | VARCHAR(255)        |       | No   | Nombre completo del asesorado                  |
+| `IdCarrera`    | BIGINT(20) UNSIGNED | FK    | No   | Carrera a la que pertenece                     |
+| `Semestre`     | TINYINT(4)          |       | No   | Semestre actual del asesorado                  |
+| `created_at`   | TIMESTAMP           |       | Sí   | Fecha de creación del registro                 |
+| `updated_at`   | TIMESTAMP           |       | Sí   | Fecha de última modificación                   |
 
-## Security Vulnerabilities
+### Tabla: asesores
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Campo        | Tipo de dato        | Clave | Nulo | Descripción                                     |
+|--------------|---------------------|-------|------|------------------------------------------------|
+| `IdAsesor`   | BIGINT(20) UNSIGNED | PK    | No   | Identificador único del asesor                 |
+| `NoCuenta`   | CHAR(10)            | UQ    | No   | Número de cuenta del asesor                    |
+| `Nombre`     | VARCHAR(255)        |       | No   | Nombre completo del asesor                     |
+| `IdCarrera`  | BIGINT(20) UNSIGNED | FK    | No   | Carrera a la que pertenece                     |
+| `Semestre`   | TINYINT(4)          |       | No   | Semestre actual del asesor                     |
+| `created_at` | TIMESTAMP           |       | Sí   | Fecha de creación del registro                 |
+| `updated_at` | TIMESTAMP           |       | Sí   | Fecha de última modificación                   |
+
+### Tabla: materias_asesor
+
+| Campo              | Tipo de dato        | Clave | Nulo | Descripción                                           |
+|--------------------|---------------------|-------|------|------------------------------------------------------|
+| `IdMateriaAsesor`  | BIGINT(20) UNSIGNED | PK    | No   | Identificador del registro                          |
+| `IdMateria`        | BIGINT(20) UNSIGNED | FK    | No   | Materia que el asesor puede impartir               |
+| `IdAsesor`         | BIGINT(20) UNSIGNED | FK    | No   | Asesor que imparte la materia                      |
+| `created_at`       | TIMESTAMP           |       | Sí   | Fecha de creación                                   |
+| `updated_at`       | TIMESTAMP           |       | Sí   | Fecha de última modificación                       |
+
+### Tabla: horarioasesor
+
+| Campo             | Tipo de dato        | Clave | Nulo | Descripción                                         |
+|-------------------|---------------------|-------|------|----------------------------------------------------|
+| `IdHorarioAsesor` | BIGINT(20) UNSIGNED | PK    | No   | Identificador del horario                          |
+| `IdAsesor`        | BIGINT(20) UNSIGNED | FK    | No   | Asesor relacionado                                 |
+| `HoraInicial`     | TIME                |       | No   | Hora de inicio                                     |
+| `HoraFinal`       | TIME                |       | No   | Hora de finalización                               |
+| `created_at`      | TIMESTAMP           |       | Sí   | Fecha de creación                                  |
+| `updated_at`      | TIMESTAMP           |       | Sí   | Fecha de última modificación                       |
+
+### Tabla: asesorias
+
+| Campo         | Tipo de dato        | Clave | Nulo | Descripción                                           |
+|---------------|---------------------|-------|------|------------------------------------------------------|
+| `IdAsesoria`  | BIGINT(20) UNSIGNED | PK    | No   | Identificador de la asesoría                         |
+| `IdAsesor`    | BIGINT(20) UNSIGNED | FK    | No   | Asesor asignado                                      |
+| `IdAsesorado` | BIGINT(20) UNSIGNED | FK    | No   | Asesorado asignado                                   |
+| `IdCarrera`   | BIGINT(20) UNSIGNED | FK    | No   | Carrera relacionada                                  |
+| `IdMateria`   | BIGINT(20) UNSIGNED | FK    | No   | Materia de la asesoría                               |
+| `Fecha`       | DATE                |       | No   | Fecha de la asesoría                                 |
+| `created_at`  | TIMESTAMP           |       | Sí   | Fecha de creación                                    |
+| `updated_at`  | TIMESTAMP           |       | Sí   | Fecha de última modificación                         |
+
+### Tabla: solicitudasesoria
+
+| Campo                  | Tipo de dato        | Clave | Nulo | Descripción                                                 |
+|------------------------|---------------------|-------|------|--------------------------------------------------------------|
+| `IdSolicitudAsesoria`  | BIGINT(20) UNSIGNED | PK    | No   | ID de la solicitud                                           |
+| `IdAsesorado`          | BIGINT(20) UNSIGNED | FK    | No   | Asesorado que solicita                                       |
+| `IdAsesor`             | BIGINT(20) UNSIGNED | FK    | No   | Asesor solicitado                                            |
+| `Dia`                  | DATE                |       | No   | Día propuesto                                                |
+| `HoraInicial`          | TIME                |       | No   | Hora de inicio                                               |
+| `HoraFinal`            | TIME                |       | No   | Hora de fin                                                  |
+| `ConfirmacionSolicitud`| TINYINT(1)          |       | No   | Confirmación del asesor (1 = sí, 0 = no)                     |
+| `created_at`           | TIMESTAMP           |       | Sí   | Fecha de creación                                            |
+| `updated_at`           | TIMESTAMP           |       | Sí   | Fecha de última modificación                                 |
+
+### Tabla: encargadotutorias
+
+| Campo               | Tipo de dato        | Clave | Nulo | Descripción                                              |
+|---------------------|---------------------|-------|------|-----------------------------------------------------------|
+| `IdEncargadoTutorias` | BIGINT(20) UNSIGNED | PK    | No   | ID del encargado                                          |
+| `NoEmpleado`        | INT(11)              |       | No   | Número de empleado                                        |
+| `Nombre`            | VARCHAR(255)         |       | No   | Nombre completo                                           |
+| `IdFacultad`        | BIGINT(20) UNSIGNED  | FK    | No   | Facultad relacionada                                      |
+| `created_at`        | TIMESTAMP            |       | Sí   | Fecha de creación                                         |
+| `updated_at`        | TIMESTAMP            |       | Sí   | Fecha de última modificación                              |
+
+---
+
+## Endpoints de la API
+
+### POST /api/usuarios
+
+#### Descripción:
+Registra un nuevo usuario como asesor o asesorado.
+
+#### Request (JSON body):
+```json
+{
+  "no_cuenta": "20231234",
+  "email": "ejemplo@correo.com",
+  "password": "12345678",
+  "asesor": true,
+  "asesorado": false,
+  "materias": [1, 3, 5]
+}
+```
+##  GET /api/materias-aprobadas
+
+###  Descripción:
+Obtiene las materias en las que el asesor tiene la calificacione necesaria para dar asesorias
+
+###  Request (URL):
+```
+GET /api/materias-aprobadas?Nocuenta=20231234
+
+```
+
+### Respuesta Exitosa:
+```json
+
+[
+  { "id": 12, "nombre": "Estructura de Datos" },
+  { "id": 18, "nombre": "Bases de Datos I" }
+]
+```
+
+
+## POST /api/RegistrarHorariosAsesor
+
+### Descripcion: 
+Registra el horario de un asesor
+
+### Request (JSON body):
+```json
+{
+  "HoraInicial": "17:00",
+  "HoraFinal": "18:00"
+}
+```
+### Respuesta Exitosa: 
+```json
+{
+    "mensaje": "Horario registrado exitosamente.",
+    "Horario": {
+        "IdAsesor": 14,
+        "HoraInicial": "17:00",
+        "HoraFinal": "18:00",
+        "updated_at": "2025-04-10T00:46:55.000000Z",
+        "created_at": "2025-04-10T00:46:55.000000Z",
+        "IdHorarioAsesor": 2
+    }
+}
+```
+## POST /api/RegistrarSolicitarAsesoria
+
+### Descripcion: 
+Solicita una asesoria
+
+### Request (JSON body):
+```json
+{
+  {
+  "IdAsesor": 18,
+  "Dia": "2025-04-11",
+  "IdMateriaAsesor": 9,
+  "IdHorarioAsesor": 2
+}
+
+}
+```
+### Respuesta Exitosa: 
+```json
+{
+    "mensaje": "Solicitud registrada exitosamente.",
+    "Solicitud": {
+        "IdAsesorado": 5,
+        "IdAsesor": "18",
+        "Dia": "2025-04-11",
+        "IdMateriaAsesor": "9",
+        "IdHorarioAsesor": "2",
+        "ConfirmacionSolicitud": 0,
+        "updated_at": "2025-04-10T17:16:56.000000Z",
+        "created_at": "2025-04-10T17:16:56.000000Z",
+        "IdSolicitudAsesoria": 1
+    }
+}
+```
 
 ## License
 
