@@ -152,6 +152,7 @@ class ProcesosController extends Controller
                 'IdAsesorado' => $IdAsesorado,
                 'IdAsesor' => $request->IdAsesor,
                 'Dia' => $request->Dia,
+                'IdMateriaAsesor'=>$request->IdMateriaAsesor,
                 'IdHorarioAsesor' => $request->IdHorarioAsesor,
                 'ConfirmacionSolicitud' => 0,
             ]);
