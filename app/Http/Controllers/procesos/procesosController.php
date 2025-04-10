@@ -11,6 +11,7 @@ use App\Models\Asesores;
 use App\Models\Asesorados;
 use App\Models\HorariosAsesor;
 use App\Models\SolicitudesAsesoria;
+use App\Traits\NombreCompletoTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,18 @@ use App\Http\Controllers\Controller;
 
 class ProcesosController extends Controller
 {
+    use NombreCompletoTrait;
+    private function buscarAlumno($NoCuenta)
+    {
+        // Buscar al alumno por número de cuenta
+        $alumno = Alumnos::where('NoCuenta', $NoCuenta)->first();
+
+        if (!$alumno) {
+            abort(404,'Alumno no encontrado en la base de datos');
+        }
+        return $alumno;
+    }
+    
     public function RegistrarUsuario(RegistroUsuarioRequest $request)
     {
         try {
@@ -27,17 +40,10 @@ class ProcesosController extends Controller
             DB::beginTransaction();
 
             // Buscar al alumno por número de cuenta
-            $alumno = Alumnos::where('NoCuenta', $request->no_cuenta)->first();
-
-            if (!$alumno) {
-                return response()->json([
-                    'error' => 'Alumno no encontrado en la base de datos.'
-                ], 404);
-            }
+            $alumno = $this->buscarAlumno($request->no_cuenta);
 
             // Construir nombre completo
-            $nombreCompleto = "{$alumno->Nombre} {$alumno->ApellidoPaterno} {$alumno->ApellidoMaterno}";
-
+            $nombreCompleto = $this->construirNombreCompleto($alumno);
             // Crear usuario
             $user = User::create([
                 'name' => $nombreCompleto,
