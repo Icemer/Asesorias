@@ -20,8 +20,11 @@ Esta documentación describe los endpoints disponibles en la API desarrollada co
 - [🌐Endpoints de la API](#endpoints-de-la-api)
   - [`POST /api/usuarios`](#post-apiusuarios)
   - [`GET /api/materias-aprobadas`](#get-apimaterias-aprobadas)
+  - [`POST /api/RegistrarHorariosAsesor`](#post-apiregistrarhorariosasesor)
+  - [`POST /api/RegistrarSolicitarAsesoria`](#post-apiregistrarsolicitarasesoria)
 
-- [🧪Pruebas Unitarias](#pruebas-unitarias)
+
+
 
 ---
 
@@ -201,6 +204,40 @@ Registra el horario de un asesor
         "updated_at": "2025-04-10T00:46:55.000000Z",
         "created_at": "2025-04-10T00:46:55.000000Z",
         "IdHorarioAsesor": 2
+    }
+}
+```
+## POST /api/RegistrarSolicitarAsesoria
+
+### Descripcion: 
+Solicita una asesoria
+
+### Request (JSON body):
+```json
+{
+  {
+  "IdAsesor": 18,
+  "Dia": "2025-04-11",
+  "IdMateriaAsesor": 9,
+  "IdHorarioAsesor": 2
+}
+
+}
+```
+### Respuesta Exitosa: 
+```json
+{
+    "mensaje": "Solicitud registrada exitosamente.",
+    "Solicitud": {
+        "IdAsesorado": 5,
+        "IdAsesor": "18",
+        "Dia": "2025-04-11",
+        "IdMateriaAsesor": "9",
+        "IdHorarioAsesor": "2",
+        "ConfirmacionSolicitud": 0,
+        "updated_at": "2025-04-10T17:16:56.000000Z",
+        "created_at": "2025-04-10T17:16:56.000000Z",
+        "IdSolicitudAsesoria": 1
     }
 }
 ```
