@@ -29,12 +29,12 @@ Esta documentación describe los endpoints disponibles en la API desarrollada co
 
 | 🟢 Hecho | 🟡 En proceso | 🔴 Por hacer |
 |-------|------------|-----------|
-| Registro de usuario (asesor o asesorado) | Documentación de todas las tablas en Markdown | Endpoint para registrar horarios disponibles |
-| Endpoint `/materias-aprobadas` | Estándar de respuestas con `ApiResponse` | Endpoint para agendar asesorías |
-| Endpoint `/usuarios` con guardado en `materias_asesor` | Tests automáticos para `/asesores` | Implementar login y autenticación |
-| Seeder con alumno de prueba | Documentación de endpoints (`usuarios`, `materias-aprobadas`) | CRUD de disponibilidad |
-| Frontend funcional para registro con selección de materias | | Endpoint para enviar comentarios y calificaciones |
-| Tests para registro exitoso y errores | | Endpoint para listar asesorías agendadas |
+| Estructuramos la BD | Confirmación de la solicitud (genera registro en asesorias) | Endpoint para Subir Evidencia |
+| Endpoint `/materias-aprobadas` | DELETE HorariosAsesor | Endpoint para confirmar evidencia |
+| Endpoint `/usuarios` con guardado en `materias_asesor` | DELETE MateriasAsesor | Reportes asesorados |
+| Endpoint para registrar horarios disponibles `/RegistrarHorariosAsesor`|DELETE SolicitudesAsesoria (asesorado) | Implementar sistema de notificaciones |
+| Endpoint para agendar asesorías`/RegistrarSolicitarAsesoria` |Reporte HorariosAsesor | Middlewares para proteccion de rutas segun el rol  |
+| Endpoint `/login` | Reporte MateriasAsesor|  
 
 ---
 
