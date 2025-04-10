@@ -177,3 +177,30 @@ GET /api/materias-aprobadas?Nocuenta=20231234
 ]
 ```
 
+
+## POST /api/RegistrarHorariosAsesor
+
+### Descripcion: 
+Registra el horario de un asesor
+
+### Request (JSON body):
+```json
+{
+  "HoraInicial": "17:00",
+  "HoraFinal": "18:00"
+}
+```
+### Respuesta Exitosa: 
+```json
+{
+    "mensaje": "Horario registrado exitosamente.",
+    "Horario": {
+        "IdAsesor": 14,
+        "HoraInicial": "17:00",
+        "HoraFinal": "18:00",
+        "updated_at": "2025-04-10T00:46:55.000000Z",
+        "created_at": "2025-04-10T00:46:55.000000Z",
+        "IdHorarioAsesor": 2
+    }
+}
+```
