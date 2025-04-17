@@ -49,7 +49,8 @@ class ProcesosController extends Controller
                 'name' => $nombreCompleto,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
-                'NoCuenta' => $request->no_cuenta
+                'Usuario' => $request->no_cuenta,
+                'TipoUsuario' => "A"
             ]);
 
             // Registrar como asesor o asesorado

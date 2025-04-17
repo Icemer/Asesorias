@@ -14,7 +14,7 @@ class RegistroUsuarioRequest extends FormRequest
     public function rules()
     {
         return [
-            'no_cuenta' => 'required|string|unique:users,NoCuenta',
+            'no_cuenta' => 'required|string|unique:users,Usuario',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
             'asesor' => 'sometimes|boolean',
@@ -25,7 +25,7 @@ class RegistroUsuarioRequest extends FormRequest
     public function messages(){
         return[
             'email.unique'=> 'Este correo ya está registrado',
-            'no_cuenta.unique' => 'Este numero de cuenta ya fue registraado'
+            'no_cuenta.unique' => 'Este usuario ya fue registraado'
         ];
     }
 }
