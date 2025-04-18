@@ -11,16 +11,21 @@ use App\Models\Asesores;
 use App\Models\Asesorados;
 use App\Models\HorariosAsesor;
 use App\Models\SolicitudesAsesoria;
+use App\Models\Asesorias;
+use App\Models\Carreras;
 use App\Traits\NombreCompletoTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
+use Carbon\Carbon; //Para unir la fecha y la hora
+
 use App\Http\Controllers\Controller;
 
 class ProcesosController extends Controller
 {
+    //Procesos de Registros ----------------------------------------------------------------------------------------------------------------------------------
     use NombreCompletoTrait;
     private function buscarAlumno($NoCuenta)
     {
@@ -170,6 +175,67 @@ class ProcesosController extends Controller
             DB::rollBack();
             return response()->json([
                 'error' => 'Error al registrar la asesoria.',
+                'detalles' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function ConfirmarSolicitudAsesoria(ConfirmarSolicitudAsesoriaRequest $request)
+    {
+        try {
+            //Se inicia una transaccion donde tiene que completarse todo para que los cambios se guarden en la base de datos, si algo falla no hay cambios
+            DB::beginTransaction();
+
+            // Confirmar o Rechazar asesoria
+            if ($request->boolean('confirmar')) {
+
+                //Buscamos la Solicitud para tener los datos de la misma
+                $SolicitudAsesoria = SolicitudesAsesoria::find($request->IdSolicitudAsesoria);
+                if (!$SolicitudAsesoria) {
+                    return response()->json(['error' => 'Solicitud no encontrada.'], 404);
+                }
+
+                $SolicitudAsesoria = SolicitudesAsesoria::where('IdSolicitudAsesoria', $request->IdSolicitudAsesoria)->first();
+
+                //Buscamos la Carrera de la Asesoria
+                $Asesor = Asesores::where('IdAsesor', $SolicitudAsesoria->IdAsesor)->first();
+                $IdCarrera = $Asesor->IdCarrera;
+
+                //Buscamos la Materia de la Asesoria
+                $MateriaAsesor = MateriasAsesor::where('IdMateriaAsesor', $SolicitudAsesoria->IdMateriaAsesor)->first();
+                $IdMateria = $MateriaAsesor->IdMateria;
+
+                //Creamos la Fecha
+                $Hora = HorariosAsesor::where('IdHorarioAsesor', $SolicitudAsesoria->IdHorarioAsesor)->first();
+                $Fecha = Carbon::parse("$SolicitudAsesoria->Dia $Hora->HoraInicial");
+
+                $asesoria = Asesorias::create([
+                    'IdAsesor' => $SolicitudAsesoria->IdAsesor,
+                    'IdAsesorado' => $SolicitudAsesoria->IdAsesorado,
+                    'IdCarrera' => $IdCarrera,
+                    'IdMateria' => $IdMateria,
+                    'Fecha' => $Fecha
+                ]);
+
+                SolicitudesAsesoria::destroy($request->IdSolicitudAsesoria);
+            }
+            elseif ($request->boolean('rechazar')) {
+                $asesoria = null;
+                SolicitudesAsesoria::destroy($request->IdSolicitudAsesoria);
+            }
+
+            //Se hacen los cambios en la BD
+            DB::commit();
+
+            return response()->json([
+                'mensaje' => 'Asesoria confirmada o rechazada exitosamente.',
+                'Asesoria' => $asesoria
+            ], 201);
+            //Si hay alguna excepcion se hace rollBack
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'error' => 'Error al confirmar o rechazar la asesoria.',
                 'detalles' => $e->getMessage()
             ], 500);
         }
