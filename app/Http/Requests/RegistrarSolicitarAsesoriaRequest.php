@@ -14,11 +14,11 @@ class RegistrarSolicitarAsesoriaRequest extends FormRequest
     public function rules()
     {
         return [
-            //'IdAsesorado' => 'required|date',
-            //'IdAsesor' => 'required|date',
-            //'Dia' => 'required|date',
-            //'IdHorarioAsesor' => 'required|date',
-            //'ConfirmacionSolicitud' => 'required|date',
+            'IdAsesor' => 'required',
+            'Dia' => 'required|date',
+            'IdHorarioAsesor' => 'required',
+            'IdMateriaAsesor' => 'required',
+            'ConfirmacionSolicitud' => 'sometimes',
         ];
     }
 

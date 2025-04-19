@@ -5,6 +5,7 @@ namespace App\Http\Controllers\procesos;
 use App\Http\Requests\RegistroUsuarioRequest;
 use App\Http\Requests\RegistrarHorarioAsesorRequest;
 use App\Http\Requests\RegistrarSolicitarAsesoriaRequest;
+use App\Http\Requests\ConfirmarSolicitudAsesoriaRequest;
 use App\Models\User;
 use App\Models\Alumnos;
 use App\Models\Asesores;
@@ -13,6 +14,7 @@ use App\Models\HorariosAsesor;
 use App\Models\SolicitudesAsesoria;
 use App\Models\Asesorias;
 use App\Models\Carreras;
+use App\Models\MateriasAsesor;
 use App\Traits\NombreCompletoTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -110,7 +112,7 @@ class ProcesosController extends Controller
             DB::beginTransaction();
 
             //Buscamos el NoCuenta para traer el IdAsesor
-            $NoCuenta = Auth::user()->NoCuenta;
+            $NoCuenta = Auth::user()->Usuario;
 
             $Asesor = Asesores::where('NoCuenta', $NoCuenta)->first();
             $IdAsesor = $Asesor->IdAsesor;
@@ -148,7 +150,7 @@ class ProcesosController extends Controller
             DB::beginTransaction();
 
             //Buscamos el NoCuenta para traer el IdAsesorado
-            $NoCuenta = Auth::user()->NoCuenta;
+            $NoCuenta = Auth::user()->Usuario;
 
             $Asesorado = Asesorados::where('NoCuenta', $NoCuenta)->first();
             $IdAsesorado = $Asesorado->IdAsesorado;
@@ -187,7 +189,7 @@ class ProcesosController extends Controller
             DB::beginTransaction();
 
             // Confirmar o Rechazar asesoria
-            if ($request->boolean('confirmar')) {
+            if ($request->boolean('Confirmar')) {
 
                 //Buscamos la Solicitud para tener los datos de la misma
                 $SolicitudAsesoria = SolicitudesAsesoria::find($request->IdSolicitudAsesoria);
@@ -207,7 +209,9 @@ class ProcesosController extends Controller
 
                 //Creamos la Fecha
                 $Hora = HorariosAsesor::where('IdHorarioAsesor', $SolicitudAsesoria->IdHorarioAsesor)->first();
-                $Fecha = Carbon::parse("$SolicitudAsesoria->Dia $Hora->HoraInicial");
+                //$Fecha = Carbon::parse("$SolicitudAsesoria->Dia $Hora->HoraInicial");
+                $Fecha = Carbon::parse($SolicitudAsesoria->Dia . ' ' . $Hora->HoraInicial);
+                $Fecha = $Fecha->toDateTimeString();
 
                 $asesoria = Asesorias::create([
                     'IdAsesor' => $SolicitudAsesoria->IdAsesor,
@@ -217,11 +221,13 @@ class ProcesosController extends Controller
                     'Fecha' => $Fecha
                 ]);
 
-                SolicitudesAsesoria::destroy($request->IdSolicitudAsesoria);
+                //SolicitudesAsesoria::destroy($request->IdSolicitudAsesoria);
+                //return "se confirma";
             }
-            elseif ($request->boolean('rechazar')) {
+            elseif ($request->boolean('Rechazar')) {
                 $asesoria = null;
-                SolicitudesAsesoria::destroy($request->IdSolicitudAsesoria);
+                //SolicitudesAsesoria::destroy($request->IdSolicitudAsesoria);
+                return "se rechaza";
             }
 
             //Se hacen los cambios en la BD

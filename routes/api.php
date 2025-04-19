@@ -12,9 +12,6 @@ Route::post('/login',[LoginController::class,'authenticate'])->name('Login');
 
 Route::post('/logout',[LoginController::class,'logout'])->name('logout');
 
-Route::get('/hola', function (Request $request) {
-    return "hola";
-})->middleware('auth:sanctum');
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -26,4 +23,6 @@ Route::post('/usuarios', [ProcesosController::class, 'RegistrarUsuario']);
 Route::get('/materias-aprobadas', [AsesoresController::class, 'materiasAprobadas']);
 
 Route::post('/RegistrarHorariosAsesor', [ProcesosController::class, 'RegistrarHorarioAsesor'])->middleware('auth:sanctum');
+
 Route::post('/RegistrarSolicitarAsesoria', [ProcesosController::class, 'RegistrarSolicitarAsesoria'])->middleware('auth:sanctum');
+Route::post('/ConfirmarSolicitudAsesoria', [ProcesosController::class, 'ConfirmarSolicitudAsesoria'])->middleware('auth:sanctum');

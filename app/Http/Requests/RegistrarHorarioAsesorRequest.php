@@ -14,8 +14,8 @@ class RegistrarHorarioAsesorRequest extends FormRequest
     public function rules()
     {
         return [
-            //'HoraInicial' => 'required|date',
-            //'HoraFinal' => 'required|date',
+            'HoraInicial' => 'required|date_format:H:i:s',
+            'HoraFinal' => 'required|date_format:H:i:s|after:HoraInicial',
         ];
     }
 
