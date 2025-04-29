@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use app\Models\Asesor;
+
 
 class User extends Authenticatable
 {
@@ -47,4 +49,11 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function asesor()
+    {
+        return $this->hasOne(Asesores::class, 'NoCuenta', 'Usuario');
+    }
+    
+
 }

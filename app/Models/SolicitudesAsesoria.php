@@ -14,4 +14,10 @@ class SolicitudesAsesoria extends Model
     ];
 
     protected $hidden = [];
+
+    public function horario()
+{
+    return $this->belongsTo(HorarioAsesor::class, 'IdHorarioAsesor');
+}
+
 }

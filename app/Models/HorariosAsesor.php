@@ -14,4 +14,10 @@ class HorariosAsesor extends Model
     ];
 
     protected $hidden = [];
+
+    public function solicitudes()
+{
+    return $this->hasMany(SolicitudesAsesoria::class, 'IdHorarioAsesor');
+}
+
 }
