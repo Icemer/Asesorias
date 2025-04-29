@@ -6,17 +6,18 @@ use Illuminate\Http\Request;
 
 class HorarioAsesorController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
+   
+    public function index($IdAsesor){
+        $horarios = HorariosAsesor::where('IdAsesor',$IdAsesor)->get();
+
+        if($horarios->isEmpty()){
+            return response()->json(['mensaje' => 'No hay horarios registrados'], 404);
+        }
+        return response()->json($horarios);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+
+
     public function create()
     {
         //
@@ -57,17 +58,16 @@ class HorarioAsesorController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($IdAsesor, $horarioId)
     {
-        $IdAsesor = Auth::user()->asesor->IdAsesor;
 
-        $horario = HorariosAsesor::find($id);
+        $horario = HorariosAsesor::find($horarioId);
         
         if (!$horario){
             return response()->json(['mensaje' => 'Horario no encontrado'], 404);
         }
 
-        if ($horario->IdAsesor !== $IdAsesor){
+        if ($horario->IdAsesor !== (int)$IdAsesor){
             return response()->json(['mensaje' => 'No tienes permiso para eliminar este horario'],404);
 
         } 
@@ -82,12 +82,5 @@ class HorarioAsesorController extends Controller
         return response()->json(['mensaje' => 'Horario eliminado correctamente'],200);
     }
 
-    public function HorariosAsesor($id){
-        $horarios = HorariosAsesor::where('IdAsesor',$id)->get();
-
-        if($horarios->isEmpty()){
-            return response()->json(['mensaje' => 'No hay horarios registrados'], 404);
-        }
-        return response()->json($horarios);
-    }
+    
 }

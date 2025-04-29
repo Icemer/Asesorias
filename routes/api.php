@@ -6,9 +6,12 @@ use App\Http\Controllers\procesos\procesosController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\AsesoresController;
 use App\Http\Controllers\HorarioAsesorController;
+use App\Http\Controllers\MateriaAsesorController;
+
 
 Route::resource('asesores', AsesoresController::class);
-Route::resource('horarios', HorarioAsesorController::class) ->middleware('auth:sanctum');
+Route::resource('asesores.horarios', HorarioAsesorController::class) ->middleware('auth:sanctum');
+Route::resource('asesores.materias', MateriaAsesorController::class) ->middleware('auth:sanctum');
 Route::post('/login',[LoginController::class,'authenticate'])->name('Login');
 
 Route::post('/logout',[LoginController::class,'logout'])->name('logout');
@@ -27,6 +30,3 @@ Route::post('/RegistrarHorariosAsesor', [ProcesosController::class, 'RegistrarHo
 
 Route::post('/RegistrarSolicitarAsesoria', [ProcesosController::class, 'RegistrarSolicitarAsesoria'])->middleware('auth:sanctum');
 Route::post('/ConfirmarSolicitudAsesoria', [ProcesosController::class, 'ConfirmarSolicitudAsesoria'])->middleware('auth:sanctum');
-
-Route::get('/asesores/{id}/horarios',[HorarioAsesorController::class, 'HorariosAsesor']);
-
