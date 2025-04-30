@@ -14,4 +14,10 @@ class MateriasAsesor extends Model
     ];
 
     protected $hidden = [];
+
+    public function materia()
+{
+    return $this->belongsTo(Materias::class, 'IdMateria', 'IdMateria');
+}
+
 }
