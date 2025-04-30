@@ -10,8 +10,6 @@ use App\Http\Controllers\MateriaAsesorController;
 
 
 Route::resource('asesores', AsesoresController::class);
-Route::resource('asesores.horarios', HorarioAsesorController::class) ->middleware('auth:sanctum');
-Route::resource('asesores.materias', MateriaAsesorController::class) ->middleware('auth:sanctum');
 Route::post('/login',[LoginController::class,'authenticate'])->name('Login');
 
 Route::post('/logout',[LoginController::class,'logout'])->name('logout');
@@ -30,3 +28,4 @@ Route::post('/RegistrarHorariosAsesor', [ProcesosController::class, 'RegistrarHo
 
 Route::post('/RegistrarSolicitarAsesoria', [ProcesosController::class, 'RegistrarSolicitarAsesoria'])->middleware('auth:sanctum');
 Route::post('/ConfirmarSolicitudAsesoria', [ProcesosController::class, 'ConfirmarSolicitudAsesoria'])->middleware('auth:sanctum');
+
