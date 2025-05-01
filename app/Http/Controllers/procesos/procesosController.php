@@ -20,6 +20,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Notifications\RegistroExitoso;
+
 
 use Carbon\Carbon; //Para unir la fecha y la hora
 
@@ -88,11 +90,12 @@ class ProcesosController extends Controller
             }
             //Se hacen los cambios en la BD
             DB::commit();
-
+            $user->notify(new RegistroExitoso());
             return response()->json([
                 'mensaje' => 'Usuario registrado exitosamente.',
                 'usuario' => $user
             ], 201);
+            
             //Si hay alguna excepcion se hace rollBack
         } catch (\Exception $e) {
             DB::rollBack();
