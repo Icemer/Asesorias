@@ -3,6 +3,8 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
+use App\Models\Asesores;
+use App\Models\Asesorados;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -32,16 +34,30 @@ class RegistroExitoso extends Notification
     /**
      * Get the mail representation of the notification.
      */
-    public function toMail(object $notifiable): MailMessage
-    {
-        return (new MailMessage)
-        ->subject('¡Bienvenido a la Plataforma de Asesorías!')
-        ->greeting('Hola ' . $notifiable->name . ' 👋')
-        ->line('Tu cuenta ha sido creada exitosamente.')
-        ->line('Ya puedes ingresar y empezar a solicitar asesorías.')
-        ->action('Ir al sitio', url('/login'))
-        ->line('¡Gracias por registrarte!');
+    public function toMail($notifiable)
+{
+    $mensaje = new MailMessage;
+
+    $mensaje->subject('¡Bienvenido a la Plataforma de Asesorías!')
+            ->greeting('Hola ' . $notifiable->name . ' 👋');
+
+    // Verificamos si está en la tabla asesores
+    if (Asesores::where('NoCuenta', $notifiable->Usuario)->exists()) {
+        $mensaje->line('Tu cuenta como *asesor* ha sido creada exitosamente.')
+                ->line('Ya puedes ingresar, agregar tu disponibilidad y materias.')
+                ->action('Configurar perfil de asesor', url('/login'));
     }
+    // Si no, asumimos que es asesorado
+    else {
+        $mensaje->line('Tu cuenta como *asesorado* ha sido creada exitosamente.')
+                ->line('Ya puedes ingresar y comenzar a solicitar asesorías.')
+                ->action('Buscar asesorías', url('/login'));
+    }
+
+    $mensaje->line('¡Gracias por unirte a la comunidad académica!');
+
+    return $mensaje;
+}
 
     /**
      * Get the array representation of the notification.
