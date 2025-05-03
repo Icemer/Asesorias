@@ -14,4 +14,9 @@ class Asesorados extends Model
     ];
 
     protected $hidden = [];
+    
+    public function usuario() {
+        return $this->belongsTo(User::class, 'NoCuenta', 'usuario');
+    }
+    
 }

@@ -35,3 +35,5 @@ Route::delete('/EliminarHorario/{IdHorario}',[HorariosProcesosController::class,
 Route::get('/VerMateriasAsesor/{IdAsesor}/materias',[AsesoresReportesController::class,'VerMateriasAsesor'])->middleware('auth:sanctum');
 
 Route::get('/VerHorariosAsesor/{IdAsesor}/horarios',[AsesoresReportesController::class,'VerHorariosAsesor'])->middleware('auth:sanctum');
+
+Route::get('/VerSolicitudesAsesor',[AsesoresReportesController::class,'VerSolicitudesAsesor'])->middleware('auth:sanctum');

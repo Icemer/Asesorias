@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\reportes;
 use App\Models\HorariosAsesor; 
+use App\Models\SolicitudesAsesoria;
 use Illuminate\Http\Request;
 use App\Models\Materias;
+
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\MateriasAsesor;
 
@@ -46,5 +49,29 @@ class AsesoresReportesController extends Controller
             ];
         });
         return response()->json($resultado);
+    }
+
+    public function VerSolicitudesAsesor(){
+
+        $IdAsesor = Auth::user()->asesor->IdAsesor;
+        
+        $solicitudes = SolicitudesAsesoria::with(['asesor.usuario','asesorado.usuario','materiaAsesor.materia'])
+        ->where('IdAsesor',$IdAsesor)
+        ->get();
+
+        $resultado = $solicitudes->map(function($solicitud){
+            return [
+                'nombreAsesor' => $solicitud->asesor->Nombre ?? '####',
+                'nombreAsesorado' => $solicitud->asesorado->Nombre ?? '###',
+                'materia' => $solicitud->materiasAsesor->materia->nombre ?? '###',
+                'Dia' => $solicitud->Dia ?? '###',
+                'Horario' => $solicitud->Horario->HoraInicial . ' - ' . $solicitud->Horario->HoraFinal
+
+            ];
+        
+
+        });
+        return response()->json($resultado);
+
     }
 }
