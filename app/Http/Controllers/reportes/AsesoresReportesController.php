@@ -5,73 +5,71 @@ use App\Models\HorariosAsesor;
 use App\Models\SolicitudesAsesoria;
 use Illuminate\Http\Request;
 use App\Models\Materias;
-
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\MateriasAsesor;
 
 class AsesoresReportesController extends Controller
 {
     public function VerMateriasAsesor($idAsesor)
-    {
-        $materias = MateriasAsesor::with('materia')
-            ->where('IdAsesor', $idAsesor)
-            ->get();
-    
-        if ($materias->isEmpty()) {
-            return response()->json(['mensaje' => 'Este asesor no tiene materias registradas'], 404);
-        }
-    
-        return response()->json(
-            $materias->map(function ($registro) {
-                return [
-                    'IdMateria' => $registro->IdMateriaAsesor,
-                    'NombreMateria' => $registro->materia->Nombre ?? 'Nombre no disponible'
-                ];
-            })
-        );
-    }
-
-    public function VerHorariosAsesor($IdAsesor){
-
-        $horarios = HorariosAsesor::where('IdAsesor',$IdAsesor)->get();
-
-        if($horarios->isEmpty()){
-            return response()->json(['mensaje'=>'Este asesor no tiene horarios registrados'],404);
-
-        }
-
-        $resultado = $horarios->map(function ($horario) {
-            return [
-                'IdHorario' => $horario->IdHorarioAsesor,
-                'HoraInicio' => $horario->HoraInicial,
-                'HoraFin' => $horario->HoraFinal,
-            ];
-        });
-        return response()->json($resultado);
-    }
-
-    public function VerSolicitudesAsesor(){
-
-        $IdAsesor = Auth::user()->asesor->IdAsesor;
-        
-        $solicitudes = SolicitudesAsesoria::with(['asesor.usuario','asesorado.usuario','materiaAsesor.materia'])
-        ->where('IdAsesor',$IdAsesor)
+{
+    $materias = DB::table('materias_asesor as ma')
+        ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
+        ->where('ma.IdAsesor', $idAsesor)
+        ->select([
+            'ma.IdMateriaAsesor as IdMateria',
+            'm.Nombre as NombreMateria'
+        ])
         ->get();
 
-        $resultado = $solicitudes->map(function($solicitud){
-            return [
-                'nombreAsesor' => $solicitud->asesor->Nombre ?? '####',
-                'nombreAsesorado' => $solicitud->asesorado->Nombre ?? '###',
-                'materia' => $solicitud->materiasAsesor->materia->nombre ?? '###',
-                'Dia' => $solicitud->Dia ?? '###',
-                'Horario' => $solicitud->Horario->HoraInicial . ' - ' . $solicitud->Horario->HoraFinal
-
-            ];
-        
-
-        });
-        return response()->json($resultado);
-
+    if ($materias->isEmpty()) {
+        return response()->json(['mensaje' => 'Este asesor no tiene materias registradas'], 404);
     }
+
+    return response()->json($materias);
+}
+
+public function VerHorariosAsesor($idAsesor)
+{
+    $horarios = DB::table('horarios_asesor')
+        ->where('IdAsesor', $idAsesor)
+        ->select([
+            'IdHorarioAsesor as IdHorario',
+            'HoraInicial as HoraInicio',
+            'HoraFinal as HoraFin'
+        ])
+        ->get();
+
+    if ($horarios->isEmpty()) {
+        return response()->json(['mensaje' => 'Este asesor no tiene horarios registrados'], 404);
+    }
+
+    return response()->json($horarios);
+}
+
+ 
+
+public function VerSolicitudesAsesor() {
+    $idAsesor = Auth::user()->asesor->IdAsesor;
+
+    $result = DB::table('solicitudes_asesoria as sa')
+        ->join('asesores as a', 'sa.IdAsesor', '=', 'a.IdAsesor')
+        ->join('asesorados as ad', 'sa.IdAsesorado', '=', 'ad.IdAsesorado')
+        ->join('materias_asesor as ma', 'sa.IdMateriaAsesor', '=', 'ma.IdMateriaAsesor')
+        ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
+        ->join('horarios_asesor as h', 'sa.IdHorarioAsesor', '=', 'h.IdHorarioAsesor')
+        ->where('sa.IdAsesor', $idAsesor)
+        ->select([
+            'a.Nombre as nombreAsesor',
+            'ad.Nombre as nombreAsesorado',
+            'm.Nombre as materia',
+            'sa.Dia',
+            DB::raw("CONCAT(h.HoraInicial, ' - ', h.HoraFinal) as horario")
+        ])
+        ->get();
+
+    return response()->json($result);
+}
+
 }
