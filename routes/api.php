@@ -37,3 +37,5 @@ Route::get('/VerMateriasAsesor/{IdAsesor}/materias',[AsesoresReportesController:
 Route::get('/VerHorariosAsesor/{IdAsesor}/horarios',[AsesoresReportesController::class,'VerHorariosAsesor'])->middleware('auth:sanctum');
 
 Route::get('/VerSolicitudesAsesor',[AsesoresReportesController::class,'VerSolicitudesAsesor'])->middleware('auth:sanctum');
+
+Route::get('/VerHistorialAsesorias',[AsesoresReportesController::class,'VerHistorialAsesorias'])->middleware('auth:sanctum');

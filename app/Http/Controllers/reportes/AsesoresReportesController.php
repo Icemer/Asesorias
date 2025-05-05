@@ -50,26 +50,45 @@ public function VerHorariosAsesor($idAsesor)
 
  
 
-public function VerSolicitudesAsesor() {
-    $idAsesor = Auth::user()->asesor->IdAsesor;
+    public function VerSolicitudesAsesor() {
+        $idAsesor = Auth::user()->asesor->IdAsesor;
 
-    $result = DB::table('solicitudes_asesoria as sa')
-        ->join('asesores as a', 'sa.IdAsesor', '=', 'a.IdAsesor')
-        ->join('asesorados as ad', 'sa.IdAsesorado', '=', 'ad.IdAsesorado')
-        ->join('materias_asesor as ma', 'sa.IdMateriaAsesor', '=', 'ma.IdMateriaAsesor')
-        ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
-        ->join('horarios_asesor as h', 'sa.IdHorarioAsesor', '=', 'h.IdHorarioAsesor')
-        ->where('sa.IdAsesor', $idAsesor)
-        ->select([
-            'a.Nombre as nombreAsesor',
-            'ad.Nombre as nombreAsesorado',
-            'm.Nombre as materia',
-            'sa.Dia',
-            DB::raw("CONCAT(h.HoraInicial, ' - ', h.HoraFinal) as horario")
-        ])
-        ->get();
+        $result = DB::table('solicitudes_asesoria as sa')
+            ->join('asesores as a', 'sa.IdAsesor', '=', 'a.IdAsesor')
+            ->join('asesorados as ad', 'sa.IdAsesorado', '=', 'ad.IdAsesorado')
+            ->join('materias_asesor as ma', 'sa.IdMateriaAsesor', '=', 'ma.IdMateriaAsesor')
+            ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
+            ->join('horarios_asesor as h', 'sa.IdHorarioAsesor', '=', 'h.IdHorarioAsesor')
+            ->where('sa.IdAsesor', $idAsesor)
+            ->select([
+                'a.Nombre as nombreAsesor',
+                'ad.Nombre as nombreAsesorado',
+                'm.Nombre as materia',
+                'sa.Dia',
+                DB::raw("CONCAT(h.HoraInicial, ' - ', h.HoraFinal) as horario")
+            ])
+            ->get();
 
-    return response()->json($result);
-}
+        return response()->json($result);
+    }
+
+    public function VerHistorialAsesorias(){
+
+        $idAsesor = Auth::user()->asesor->IdAsesor;
+
+        $result = DB::table('Asesorias as ase')
+            ->join('asesores as a','ase.IdAsesor','=','a.IdAsesor')
+            ->join('asesorados as ad','ase.IdAsesorado','=','ad.IdAsesorado')
+            ->join('materias as m','ase.IdMateria','=','m.IdMateria')
+            ->where('ase.IdAsesor',$idAsesor)
+            ->select([
+                'a.Nombre as nombreAsesor',
+                'ad.Nombre as nombreAsesorado',
+                'm.Nombre as materia',
+                'ase.Fecha'
+            ])
+            ->get();
+    }
+
 
 }
