@@ -88,6 +88,8 @@ public function VerHorariosAsesor($idAsesor)
                 'ase.Fecha'
             ])
             ->get();
+
+        return response()->json($result);
     }
 
 
