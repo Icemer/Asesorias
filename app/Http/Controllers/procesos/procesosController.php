@@ -223,14 +223,9 @@ class ProcesosController extends Controller
                     'IdMateria' => $IdMateria,
                     'Fecha' => $Fecha
                 ]);
-
-                //SolicitudesAsesoria::destroy($request->IdSolicitudAsesoria);
-                //return "se confirma";
             }
             elseif ($request->boolean('Rechazar')) {
                 $asesoria = null;
-                //SolicitudesAsesoria::destroy($request->IdSolicitudAsesoria);
-                return "se rechaza";
             }
 
             //Se hacen los cambios en la BD
