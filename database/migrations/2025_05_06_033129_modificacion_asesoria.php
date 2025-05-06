@@ -12,13 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('asesorias', function (Blueprint $table) {
-            /*$table->dropColumn('ConfirmacionEvidencia');
+            $table->dropColumn('ConfirmacionEvidencia');
             $table->char('EstadoEvidencia', length:1)->default('P');
             $table->char('EstadoAsesoria', length:1)->default('P');
-            $table->string('MotivoCancelacionEvidencia');*/
+            $table->string('MotivoCancelacionEvidencia');
 
             $table->dropColumn('IdMotivoCancelacionAsesoria');
             $table->foreignId('IdMotivoCancelacionAsesoria')->nullable()->constrained('motivo_cancelacion_asesoria', 'IdMotivoCancelacionAsesoria')->nullOnDelete();
+            
+            $table->string('MotivoRechazoEvidencia');
+            
+            $table->string('Modalidad');
         });
     }
 

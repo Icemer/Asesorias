@@ -12,8 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('solicitudes_asesoria', function (Blueprint $table) {
-            /*$table->dropColumn('ConfirmacionSolicitud');
-            $table->char('EstadoSolicitud', length:1)->default('P');*/
+            $table->dropColumn('ConfirmacionSolicitud');
+            $table->char('EstadoSolicitud', length:1)->default('P');
+            
+            $table->string('Modalidad');
         });
     }
 
