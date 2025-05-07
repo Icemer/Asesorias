@@ -17,9 +17,9 @@ return new class extends Migration
             $table->foreignId('IdAsesorado')->references('IdAsesorado')->on('asesorados');
             $table->foreignId('IdCarrera')->references('IdCarrera')->on('carreras');
             $table->foreignId('IdMateria')->references('IdMateria')->on('materias');
-            $table->string('Evidencia')->default('Sin evidencia');
-            $table->boolean('ConfirmacionEvidencia')->default(false);
             $table->dateTime('Fecha');
+            $table->string('Evidencia')->default('Sin evidencia');
+            $table->boolean('ConfirmacionEvidencia');
             $table->timestamps();
         });
     }

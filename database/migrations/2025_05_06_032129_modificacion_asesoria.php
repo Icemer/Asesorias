@@ -16,12 +16,7 @@ return new class extends Migration
             $table->char('EstadoEvidencia', length:1)->default('P');
             $table->char('EstadoAsesoria', length:1)->default('P');
             $table->string('MotivoCancelacionEvidencia');
-
-            $table->dropColumn('IdMotivoCancelacionAsesoria');
-            $table->foreignId('IdMotivoCancelacionAsesoria')->nullable()->constrained('motivo_cancelacion_asesoria', 'IdMotivoCancelacionAsesoria')->nullOnDelete();
-            
             $table->string('MotivoRechazoEvidencia');
-            
             $table->string('Modalidad');
         });
     }

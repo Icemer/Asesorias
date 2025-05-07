@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('motivo_cancelacion_asesoria', function (Blueprint $table) {
             $table->bigIncrements('IdMotivoCancelacionAsesoria');
+            $table->foreignId('IdAsesoria')->references('IdAsesoria')->on('asesorias');
             $table->string('Cancelador');
             $table->string('Motivo');
             $table->timestamps();

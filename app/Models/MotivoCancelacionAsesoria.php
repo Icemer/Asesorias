@@ -10,7 +10,7 @@ class MotivoCancelacionAsesoria extends Model
     protected $primaryKey = 'IdMotivoCancelacionAsesoria';
 
     protected $fillable = [
-        'Cancelador','Motivo'
+        'IdAsesoria','Cancelador','Motivo'
     ];
 
     protected $hidden = [];
