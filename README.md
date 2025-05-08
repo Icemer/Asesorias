@@ -44,17 +44,17 @@ Esta documentación describe los endpoints disponibles en la API desarrollada co
 
 | 🟢 Hecho | 🟡 En proceso | 🔴 Por hacer |
 |---------|---------------|--------------|
-| **Endpoint** `/ConfirmarSolicitudAsesoria` | Confirmación de la solicitud (genera registro en asesorías) | Endpoint para Subir Evidencia |
-| **Endpoint** `/EliminarHorario` | DELETE HorariosAsesor | Endpoint para confirmar evidencia |
-| **Endpoint** `/VerMateriasAsesor` | DELETE MateriasAsesor | Reportes asesorados |
-| **Endpoint** `/VerHorariosAsesor` | DELETE SolicitudesAsesoria (asesorado) | Implementar sistema de notificaciones |
-| **Endpoint** `/VerSolicitudesAsesor` | Reporte HorariosAsesor | Middlewares para protección de rutas según el rol |
-| **Endpoint** `/VerHistorialAsesorias` | Reporte MateriasAsesor |  |
-| Se agregaron notificaciones al registrarse y solicitar asesoría | Reporte MateriasAsesor |  |
-| Se creó la tabla `asesores_favoritos` | Reporte MateriasAsesor |  |
-| Se agregó el campo `modalidad` a la tabla de solicitudes | Reporte MateriasAsesor |  |
-| **Endpoint** `/VerAsesoresFavoritos` | Reporte MateriasAsesor |  |
-| **Endpoint** `/AgregarAsesorFavorito` | Reporte MateriasAsesor |  |
+| **Endpoint** `/ConfirmarSolicitudAsesoria` | DELETE AsesoresFavoritos | Endpoint para Subir Evidencia |
+| **Endpoint** `/EliminarHorario` | Cancelar solicitud asesoria | Endpoint para confirmar evidencia |
+| **Endpoint** `/VerMateriasAsesor` | Cancelar asesoria |  |
+| **Endpoint** `/VerHorariosAsesor` | Crear tabla calificaciones |  |
+| **Endpoint** `/VerSolicitudesAsesor` | Implementando notificaciones por correo | Middlewares para protección de rutas según el rol |
+| **Endpoint** `/VerHistorialAsesorias` |  |  |
+| Se agregaron notificaciones al registrarse y solicitar asesoría |  |  |
+| Se creó la tabla `asesores_favoritos` |  |  |
+| Se agregó el campo `modalidad` a la tabla de solicitudes | |  |
+| **Endpoint** `/VerAsesoresFavoritos` |  |  |
+| **Endpoint** `/AgregarAsesorFavorito` |  |  |
 
 ---
 ## Base de Datos
