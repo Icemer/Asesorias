@@ -6,9 +6,11 @@ use App\Http\Controllers\procesos\procesosController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\AsesoresController;
 use App\Http\Controllers\procesos\HorariosProcesosController;
+use App\Http\Controllers\procesos\asesoradosProcesosController;
 use App\Http\Controllers\MateriaAsesorController;
 use App\Http\Controllers\reportes\HorarioReportesController;
 use App\Http\Controllers\reportes\AsesoresReportesController;
+use App\Http\Controllers\reportes\asesoradoReportesController;
 
 Route::resource('asesores', AsesoresController::class);
 Route::post('/login',[LoginController::class,'authenticate'])->name('Login');
@@ -39,3 +41,7 @@ Route::get('/VerHorariosAsesor/{IdAsesor}/horarios',[AsesoresReportesController:
 Route::get('/VerSolicitudesAsesor',[AsesoresReportesController::class,'VerSolicitudesAsesor'])->middleware('auth:sanctum');
 
 Route::get('/VerHistorialAsesorias',[AsesoresReportesController::class,'VerHistorialAsesorias'])->middleware('auth:sanctum');
+
+Route::post('/AgregarAsesorFavorito',[asesoradosProcesosController::class,'AgregarUsuarioFavorito'])->middleware('auth:sanctum');
+
+Route::get('/VerAsesoresFavoritos',[asesoradoReportesController::class,'VerAsesoresFavoritos'])->middleware('auth:sanctum');

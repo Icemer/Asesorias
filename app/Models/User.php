@@ -55,5 +55,9 @@ class User extends Authenticatable
         return $this->hasOne(Asesores::class, 'NoCuenta', 'Usuario');
     }
     
+    public function asesorado()
+    {
+        return $this->hasOne(Asesorados::class, 'NoCuenta', 'Usuario');
+    }
 
 }

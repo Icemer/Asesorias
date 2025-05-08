@@ -12,8 +12,10 @@ use App\Models\Asesores;
 use App\Models\Asesorados;
 use App\Models\HorariosAsesor;
 use App\Models\SolicitudesAsesoria;
+use App\Models\Materias;
 use App\Models\Asesorias;
 use App\Models\Carreras;
+use App\Notifications\SolicitudAsesoriaRecibida;
 use App\Models\MateriasAsesor;
 use App\Traits\NombreCompletoTrait;
 use Illuminate\Http\Request;
@@ -154,22 +156,39 @@ class ProcesosController extends Controller
 
             //Buscamos el NoCuenta para traer el IdAsesorado
             $NoCuenta = Auth::user()->Usuario;
-
             $Asesorado = Asesorados::where('NoCuenta', $NoCuenta)->first();
             $IdAsesorado = $Asesorado->IdAsesorado;
-
+            $nombreAsesorado = $Asesorado->Nombre;
+            //Se extraen datos de la solicitud
+            $IdAsesor = $request->IdAsesor;
+            $Dia = $request->Dia;
+            $IdMateriaAsesor = $request->IdMateriaAsesor;
+            $IdHorarioAsesor = $request->IdHorarioAsesor;
+            $Modalidad = $request->Modalidad;
             // Crear Solicitar Asesoria
             $SolicitarAsesoria = SolicitudesAsesoria::create([
                 'IdAsesorado' => $IdAsesorado,
-                'IdAsesor' => $request->IdAsesor,
-                'Dia' => $request->Dia,
-                'IdMateriaAsesor'=>$request->IdMateriaAsesor,
-                'IdHorarioAsesor' => $request->IdHorarioAsesor,
-                'ConfirmacionSolicitud' => 0,
+                'IdAsesor' => $IdAsesor,
+                'Dia' => $Dia,
+                'IdMateriaAsesor'=>$IdMateriaAsesor,
+                'IdHorarioAsesor' => $IdHorarioAsesor,
+                'EstadoSolicitud' => 'P',
+                'Modalidad' => $Modalidad,
             ]);
 
             //Se hacen los cambios en la BD
             DB::commit();
+            
+            $materiaAsesor = MateriasAsesor::where('IdMateriaAsesor', $IdMateriaAsesor)->first();
+            $idMateria = $materiaAsesor->IdMateria;
+            $materia = Materias::find($idMateria)->Nombre;
+            //Buscar usuario del asesor para enviar la notificacion
+            
+            $asesor = Asesores::with('usuario')->find($IdAsesor); 
+            $userAsesor = $asesor->usuario; 
+            //Enviar la notificacion por correo
+            $userAsesor->notify(new SolicitudAsesoriaRecibida($Dia, $nombreAsesorado, $materia, $Modalidad));
+
 
             return response()->json([
                 'mensaje' => 'Solicitud registrada exitosamente.',

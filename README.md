@@ -40,7 +40,23 @@ Esta documentación describe los endpoints disponibles en la API desarrollada co
 | Endpoint `/login` | Reporte MateriasAsesor|  
 
 ---
+# 🗂️ Estado del proyecto - Sistema de Asesorías (9/05/2025)
 
+| 🟢 Hecho | 🟡 En proceso | 🔴 Por hacer |
+|---------|---------------|--------------|
+| **Endpoint** `/ConfirmarSolicitudAsesoria` | Confirmación de la solicitud (genera registro en asesorías) | Endpoint para Subir Evidencia |
+| **Endpoint** `/EliminarHorario` | DELETE HorariosAsesor | Endpoint para confirmar evidencia |
+| **Endpoint** `/VerMateriasAsesor` | DELETE MateriasAsesor | Reportes asesorados |
+| **Endpoint** `/VerHorariosAsesor` | DELETE SolicitudesAsesoria (asesorado) | Implementar sistema de notificaciones |
+| **Endpoint** `/VerSolicitudesAsesor` | Reporte HorariosAsesor | Middlewares para protección de rutas según el rol |
+| **Endpoint** `/VerHistorialAsesorias` | Reporte MateriasAsesor |  |
+| Se agregaron notificaciones al registrarse y solicitar asesoría | Reporte MateriasAsesor |  |
+| Se creó la tabla `asesores_favoritos` | Reporte MateriasAsesor |  |
+| Se agregó el campo `modalidad` a la tabla de solicitudes | Reporte MateriasAsesor |  |
+| **Endpoint** `/VerAsesoresFavoritos` | Reporte MateriasAsesor |  |
+| **Endpoint** `/AgregarAsesorFavorito` | Reporte MateriasAsesor |  |
+
+---
 ## Base de Datos
 
 ### Tabla: users
