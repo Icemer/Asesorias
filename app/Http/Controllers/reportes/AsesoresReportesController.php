@@ -61,6 +61,7 @@ public function VerHorariosAsesor($idAsesor)
             ->join('horarios_asesor as h', 'sa.IdHorarioAsesor', '=', 'h.IdHorarioAsesor')
             ->where('sa.IdAsesor', $idAsesor)
             ->select([
+                'sa.IdSolicitudAsesoria as ID',
                 'a.Nombre as nombreAsesor',
                 'ad.Nombre as nombreAsesorado',
                 'm.Nombre as materia',

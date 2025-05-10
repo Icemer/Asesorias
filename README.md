@@ -257,6 +257,198 @@ Solicita una asesoria
     }
 }
 ```
+### `POST /api/ConfirmarSolicitudAsesoria`
+
+**Descripción:**  
+Confirma una solicitud previamente registrada para convertirla en asesoría activa.
+
+**Request (JSON body):**
+```json
+{
+  "IdSolicitudAsesoria": 1,
+  "Confirmar": true
+}
+
+```
+
+**Respuesta Exitosa:**
+```json
+{
+  "mensaje": "Asesoría confirmada exitosamente.",
+  "Asesoria": {
+    "IdAsesoria": 3,
+    "IdSolicitudAsesoria": 1,
+    "IdAsesor": 18,
+    "IdAsesorado": 5,
+    "Fecha": "2025-04-11",
+    "IdMateriaAsesor": 9,
+    "IdHorarioAsesor": 2,
+    "created_at": "2025-04-10T17:30:00.000000Z",
+    "updated_at": "2025-04-10T17:30:00.000000Z"
+  }
+}
+```
+
+---
+
+### `DELETE /api/EliminarHorario/{IdHorario}`
+
+**Descripción:**  
+Elimina un horario disponible del asesor.
+
+**Parámetro en URL:**  
+- `IdHorario`: ID del horario que se desea eliminar.
+
+**Respuesta Exitosa:**
+```json
+{
+  "mensaje": "Horario eliminado correctamente.",
+}
+```
+
+---
+
+### `GET /api/VerMateriasAsesor/{IdAsesor}/materias`
+
+**Descripción:**  
+Obtiene las materias que ofrece un asesor específico.
+
+**Parámetro en URL:**  
+- `IdAsesor`: ID del asesor.
+
+**Respuesta Exitosa:**
+```json
+{
+  "materias": [
+    {
+      "IdMateria": 3,
+      "Nombre": "Matemáticas Discretas"
+    },
+    {
+      "IdMateria": 7,
+      "Nombre": "Estructura de Datos"
+    }
+  ]
+}
+```
+
+---
+
+### `GET /api/VerHorariosAsesor/{IdAsesor}/horarios`
+
+**Descripción:**  
+Obtiene los horarios disponibles de un asesor.
+
+**Parámetro en URL:**  
+- `IdAsesor`: ID del asesor.
+
+**Respuesta Exitosa:**
+```json
+{
+  "horarios": [
+    {
+      "IdHorario": 1,
+      "HoraInicio": "10:00",
+      "HoraFin": "11:00",
+    },
+    {
+      "IdHorario": 2,
+      "HoraInicio": "12:00",
+      "HoraFin": "13:00",
+    }
+  ]
+}
+```
+
+---
+
+### `GET /api/VerSolicitudesAsesor`
+
+**Descripción:**  
+Muestra las solicitudes que ha recibido el asesor autenticado.
+
+**Respuesta Exitosa:**
+```json
+{
+  "solicitudes": [
+    {
+      "ID":1,
+      "NombreAsesorado": "Juan Pérez",
+      "Materia": "Cálculo",
+      "Dia": "2025-04-11",
+      "Horario": "10:00 - 11:00",
+    }
+  ]
+}
+```
+
+---
+
+### `GET /api/VerHistorialAsesorias`
+
+**Descripción:**  
+Muestra el historial de asesorías realizadas por el asesor autenticado.
+
+**Respuesta Exitosa:**
+```json
+{
+  "historial": [
+    {
+      "NombreAsesorado": "Ana López",
+      "Materia": "Álgebra Lineal",
+      "Fecha": "2025-03-15",
+      "Horario": "08:00 - 09:00"
+    },
+    {
+      "NombreAsesorado": "Luis Torres",
+      "Materia": "POO",
+      "Fecha": "2025-03-20",
+      "Horario": "14:00 - 15:00"
+    }
+  ]
+}
+```
+
+---
+
+### `POST /api/AgregarAsesorFavorito`
+
+**Descripción:**  
+Agrega un asesor a la lista de favoritos del asesorado autenticado.
+
+**Request (JSON body):**
+```json
+{
+  "IdAsesor": 18
+}
+```
+
+**Respuesta Exitosa:**
+```json
+{
+  "mensaje": "Asesor agregado a favoritos exitosamente.",
+  "IdAsesor": 18
+}
+```
+
+---
+
+### `GET /api/VerAsesoresFavoritos`
+
+**Descripción:**  
+Devuelve la lista de asesores favoritos del asesorado autenticado.
+
+**Respuesta Exitosa:**
+```json
+{
+  "favoritos": [
+    {
+      "IdAsesor": 18,
+      "Nombre": "Carlos Hernández",
+    }
+  ]
+}
+```
 
 ## License
 

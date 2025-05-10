@@ -17,6 +17,7 @@ class asesoradoReportesController extends Controller
             ->join('asesores as a','af.IdAsesor', '=', 'a.IdAsesor')
             ->where('IdAsesorado',$idAsesorado)
             ->select([
+                'a.IdAsesor as ID',
                 'a.Nombre as nombreAsesor'
             ])
             ->get();
