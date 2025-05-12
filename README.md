@@ -46,7 +46,7 @@ Esta documentación describe los endpoints disponibles en la API desarrollada co
 |---------|---------------|--------------|
 | **Endpoint** `/ConfirmarSolicitudAsesoria` | DELETE AsesoresFavoritos | Endpoint para Subir Evidencia |
 | **Endpoint** `/EliminarHorario` | Cancelar solicitud asesoria | Endpoint para confirmar evidencia |
-| **Endpoint** `/VerMateriasAsesor` | Cancelar asesoria | Request para los endpoints que los necesiten |
+| **Endpoint** `/VerMateriasAsesor` | Cancelar asesoria | Requests personalizados para los endpoints que los necesiten |
 | **Endpoint** `/VerHorariosAsesor` | Crear tabla calificaciones | Notificaciones de cancelación y confirmación |
 | **Endpoint** `/VerSolicitudesAsesor` | Implementando notificaciones por correo | Middlewares para protección de rutas según el rol |
 | **Endpoint** `/VerHistorialAsesorias` |  | Endpoint para reportar a un usuario |
