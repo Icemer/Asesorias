@@ -49,12 +49,12 @@ Esta documentación describe los endpoints disponibles en la API desarrollada co
 | **Endpoint** `/VerMateriasAsesor` | Cancelar asesoria | Requests personalizados para los endpoints que los necesiten |
 | **Endpoint** `/VerHorariosAsesor` | Crear tabla calificaciones | Notificaciones de cancelación y confirmación |
 | **Endpoint** `/VerSolicitudesAsesor` | Implementando notificaciones por correo | Middlewares para protección de rutas según el rol |
-| **Endpoint** `/VerHistorialAsesorias` |  | Endpoint para reportar a un usuario |
-| Se agregaron notificaciones al registrarse y solicitar asesoría |  |  |
-| Se creó la tabla `asesores_favoritos` |  |  |
-| Se agregó el campo `modalidad` a la tabla de solicitudes | |  |
-| **Endpoint** `/VerAsesoresFavoritos` |  |  |
-| **Endpoint** `/AgregarAsesorFavorito` |  |  |
+| **Endpoint** `/VerHistorialAsesorias` | Filtrado de Asesores (carrera, materia, horario)  | Endpoint para reportar a un usuario |
+| Se agregaron notificaciones al registrarse y solicitar asesoría | Filtros para asesorias (carrera,status,evidencia) |  |
+| Se creó la tabla `asesores_favoritos` | Endpoint para que el **asesorado y asesor confirmen si asistirán** a la asesoría |  |
+| Se agregó el campo `modalidad` a la tabla de solicitudes |Evitar que un asesorado solicite una asesoría **en la misma hora y día** que ya tiene otra. |  |
+| **Endpoint** `/VerAsesoresFavoritos` | Filtros para Solicitudes por status |  |
+| **Endpoint** `/AgregarAsesorFavorito` | Implementar calificación de la asesoría (asesor y asesorado califican por separado). |  |
 
 ---
 ## Base de Datos
