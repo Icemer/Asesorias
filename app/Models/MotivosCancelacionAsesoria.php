@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class MotivoCancelacionAsesoria extends Model
+class MotivosCancelacionAsesoria extends Model
 {
     protected $table = 'motivo_cancelacion_asesoria';
     protected $primaryKey = 'IdMotivoCancelacionAsesoria';

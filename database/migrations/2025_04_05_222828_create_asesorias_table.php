@@ -13,13 +13,16 @@ return new class extends Migration
     {
         Schema::create('asesorias', function (Blueprint $table) {
             $table->bigIncrements('IdAsesoria');
-            $table->foreignId('IdAsesor')->references('IdAsesor')->on('asesores');
-            $table->foreignId('IdAsesorado')->references('IdAsesorado')->on('asesorados');
-            $table->foreignId('IdCarrera')->references('IdCarrera')->on('carreras');
-            $table->foreignId('IdMateria')->references('IdMateria')->on('materias');
-            $table->dateTime('Fecha');
+            $table->foreignId('IdSolicitudAsesoria')->references('IdSolicitudAsesoria')->on('solicitudes_asesoria');
+            $table->char('EstadoAsesoria', length:1)->default('P');
+
+            $table->smallInteger('CalificacionAsesoria');
+            $table->smallInteger('CalificacionAsesor');
+            $table->smallInteger('CalificacionAsesorado');
+
             $table->string('Evidencia')->default('Sin evidencia');
-            $table->boolean('ConfirmacionEvidencia');
+            $table->char('EstadoEvidencia', length:1)->default('P');
+            $table->string('MotivoCancelacionEvidencia');
             $table->timestamps();
         });
     }
