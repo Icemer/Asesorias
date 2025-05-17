@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class MotivosCancelacionSolicitudAsesoria extends Model
 {
-    protected $table = 'motivos_cancelacion_solicitud_asesoria';
+    protected $table = 'motivos_cancelacion_solicitud';
     protected $primaryKey = 'IdMotivoCancelacionSolicitudAsesoria';
 
     protected $fillable = [
-        'IdAsesoria','Cancelador','Motivo'
+        'IdSolicitudAsesoria','Cancelador','Motivo'
     ];
 
     protected $hidden = [];

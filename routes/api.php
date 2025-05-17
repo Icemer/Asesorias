@@ -31,6 +31,7 @@ Route::post('/RegistrarHorariosAsesor', [ProcesosController::class, 'RegistrarHo
 
 Route::post('/RegistrarSolicitarAsesoria', [ProcesosController::class, 'RegistrarSolicitarAsesoria'])->middleware('auth:sanctum');
 Route::post('/ConfirmarSolicitudAsesoria', [ProcesosController::class, 'ConfirmarSolicitudAsesoria'])->middleware('auth:sanctum');
+Route::post('/CancelarSolicitudAsesoria', [ProcesosController::class, 'CancelarSolicitudAsesoria'])->middleware('auth:sanctum');
 
 Route::delete('/EliminarHorario/{IdHorario}',[HorariosProcesosController::class,'EliminarHorario'])->middleware('auth:sanctum');
 

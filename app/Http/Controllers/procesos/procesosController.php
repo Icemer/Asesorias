@@ -6,6 +6,7 @@ use App\Http\Requests\RegistroUsuarioRequest;
 use App\Http\Requests\RegistrarHorarioAsesorRequest;
 use App\Http\Requests\RegistrarSolicitarAsesoriaRequest;
 use App\Http\Requests\ConfirmarSolicitudAsesoriaRequest;
+use App\Http\Requests\CancelarSolicitudAsesoriaRequest;
 use App\Models\User;
 use App\Models\Alumnos;
 use App\Models\Asesores;
@@ -15,6 +16,7 @@ use App\Models\SolicitudesAsesoria;
 use App\Models\Materias;
 use App\Models\Asesorias;
 use App\Models\Carreras;
+use App\Models\MotivosCancelacionSolicitudAsesoria;
 use App\Notifications\SolicitudAsesoriaRecibida;
 use App\Models\MateriasAsesor;
 use App\Traits\NombreCompletoTrait;
@@ -210,14 +212,18 @@ class ProcesosController extends Controller
             //Se inicia una transaccion donde tiene que completarse todo para que los cambios se guarden en la base de datos, si algo falla no hay cambios
             DB::beginTransaction();
 
+            //Buscamos la Solicitud para tener los datos de la misma
+            $SolicitudAsesoria = SolicitudesAsesoria::find($request->IdSolicitudAsesoria);
+            if (!$SolicitudAsesoria) {
+                return response()->json(['error' => 'Solicitud no encontrada.'], 404);
+            }
+
             // Confirmar o Rechazar asesoria
             if ($request->boolean('Confirmar')) {
 
-                //Buscamos la Solicitud para tener los datos de la misma
-                $SolicitudAsesoria = SolicitudesAsesoria::find($request->IdSolicitudAsesoria);
-                if (!$SolicitudAsesoria) {
-                    return response()->json(['error' => 'Solicitud no encontrada.'], 404);
-                }
+                // Actualizar registro en la tabla de solicitudes a Aceptada
+                $SolicitudAsesoria->EstadoSolicitud = 'A';
+                $SolicitudAsesoria->save();
 
                 $asesoria = Asesorias::create([
                     'IdSolicitudAsesoria' => $request->IdSolicitudAsesoria
@@ -225,6 +231,10 @@ class ProcesosController extends Controller
             }
             elseif ($request->boolean('Rechazar')) {
                 $asesoria = null;
+
+                // Actualizar registro en la tabla de solicitudes a Rechazada
+                $SolicitudAsesoria->EstadoSolicitud = 'R';
+                $SolicitudAsesoria->save();
             }
 
             //Se hacen los cambios en la BD
@@ -243,4 +253,47 @@ class ProcesosController extends Controller
             ], 500);
         }
     }
+    // Procesos de Cancelar Asesoria / Solicitud de Asesoria --------------------------------------------------------------------------------------
+    public function CancelarSolicitudAsesoria(CancelarSolicitudAsesoriaRequest $request)
+    {
+        try {
+            //Se inicia una transaccion donde tiene que completarse todo para que los cambios se guarden en la base de datos, si algo falla no hay cambios
+            DB::beginTransaction();
+
+            //Buscamos la Solicitud para tener los datos de la misma
+            $SolicitudAsesoria = SolicitudesAsesoria::find($request->IdSolicitudAsesoria);
+            if (!$SolicitudAsesoria) {
+                return response()->json(['error' => 'Solicitud no encontrada.'], 404);
+            }
+
+            // Actualizar registro en la tabla de solicitudes a Cancelada
+            $SolicitudAsesoria->EstadoSolicitud = 'C';
+            $SolicitudAsesoria->save();
+
+            //Buscamos el NoCuenta para saber quien cancelo la Solicitud
+            $NoCuenta = Auth::user()->Usuario;
+
+            MotivosCancelacionSolicitudAsesoria::create([
+                'IdSolicitudAsesoria' => $request->IdSolicitudAsesoria,
+                'Cancelador' => $NoCuenta,
+                'Motivo' => $request->Motivo
+            ]);
+
+            //Se hacen los cambios en la BD
+            DB::commit();
+
+            return response()->json([
+                'mensaje' => 'La solicitud de la asesoria fue cancelada exitosamente.',
+                'Asesoria' => $SolicitudAsesoria
+            ], 201);
+            //Si hay alguna excepcion se hace rollBack
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'error' => 'Error al confirmar o rechazar la asesoria.',
+                'detalles' => $e->getMessage()
+            ], 500);
+        }
+    }
 }
+
