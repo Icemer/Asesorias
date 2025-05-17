@@ -16,13 +16,13 @@ return new class extends Migration
             $table->foreignId('IdSolicitudAsesoria')->references('IdSolicitudAsesoria')->on('solicitudes_asesoria');
             $table->char('EstadoAsesoria', length:1)->default('P');
 
-            $table->smallInteger('CalificacionAsesoria');
-            $table->smallInteger('CalificacionAsesor');
-            $table->smallInteger('CalificacionAsesorado');
+            $table->smallInteger('CalificacionAsesoria')->default(0);
+            $table->smallInteger('CalificacionAsesor')->default(0);
+            $table->smallInteger('CalificacionAsesorado')->default(0);
 
             $table->string('Evidencia')->default('Sin evidencia');
             $table->char('EstadoEvidencia', length:1)->default('P');
-            $table->string('MotivoCancelacionEvidencia');
+            $table->string('MotivoCancelacionEvidencia')->default('Sin motivo');
             $table->timestamps();
         });
     }

@@ -219,28 +219,8 @@ class ProcesosController extends Controller
                     return response()->json(['error' => 'Solicitud no encontrada.'], 404);
                 }
 
-                $SolicitudAsesoria = SolicitudesAsesoria::where('IdSolicitudAsesoria', $request->IdSolicitudAsesoria)->first();
-
-                //Buscamos la Carrera de la Asesoria
-                $Asesor = Asesores::where('IdAsesor', $SolicitudAsesoria->IdAsesor)->first();
-                $IdCarrera = $Asesor->IdCarrera;
-
-                //Buscamos la Materia de la Asesoria
-                $MateriaAsesor = MateriasAsesor::where('IdMateriaAsesor', $SolicitudAsesoria->IdMateriaAsesor)->first();
-                $IdMateria = $MateriaAsesor->IdMateria;
-
-                //Creamos la Fecha
-                $Hora = HorariosAsesor::where('IdHorarioAsesor', $SolicitudAsesoria->IdHorarioAsesor)->first();
-                //$Fecha = Carbon::parse("$SolicitudAsesoria->Dia $Hora->HoraInicial");
-                $Fecha = Carbon::parse($SolicitudAsesoria->Dia . ' ' . $Hora->HoraInicial);
-                $Fecha = $Fecha->toDateTimeString();
-
                 $asesoria = Asesorias::create([
-                    'IdAsesor' => $SolicitudAsesoria->IdAsesor,
-                    'IdAsesorado' => $SolicitudAsesoria->IdAsesorado,
-                    'IdCarrera' => $IdCarrera,
-                    'IdMateria' => $IdMateria,
-                    'Fecha' => $Fecha
+                    'IdSolicitudAsesoria' => $request->IdSolicitudAsesoria
                 ]);
             }
             elseif ($request->boolean('Rechazar')) {

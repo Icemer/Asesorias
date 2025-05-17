@@ -18,7 +18,7 @@ class RegistrarSolicitarAsesoriaRequest extends FormRequest
             'Dia' => 'required|date',
             'IdHorarioAsesor' => 'required',
             'IdMateriaAsesor' => 'required',
-            'ConfirmacionSolicitud' => 'sometimes',
+            'Modalidad' => 'required',
         ];
     }
 
