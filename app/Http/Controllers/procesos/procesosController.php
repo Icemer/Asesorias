@@ -8,6 +8,9 @@ use App\Http\Requests\RegistrarSolicitarAsesoriaRequest;
 use App\Http\Requests\ConfirmarSolicitudAsesoriaRequest;
 use App\Http\Requests\CancelarSolicitudAsesoriaRequest;
 use App\Http\Requests\CancelarAsesoriaRequest;
+use App\Http\Requests\CalificarAsesorRequest;
+use App\Http\Requests\CalificarAsesoradoRequest;
+use App\Http\Requests\CalificarAsesoriaRequest;
 use App\Models\User;
 use App\Models\Alumnos;
 use App\Models\Asesores;
@@ -310,11 +313,11 @@ class ProcesosController extends Controller
                 return response()->json(['error' => 'Asesoria no encontrada.'], 404);
             }
 
-            // Actualizar registro en la tabla de solicitudes a Cancelada
+            // Actualizar registro en la tabla de asesorias a Cancelada
             $Asesoria->EstadoAsesoria = 'C';
             $Asesoria->save();
 
-            //Buscamos el NoCuenta para saber quien cancelo la Solicitud
+            //Buscamos el NoCuenta para saber quien cancelo la asesoria
             $NoCuenta = Auth::user()->Usuario;
 
             MotivosCancelacionAsesoria::create([
@@ -335,6 +338,105 @@ class ProcesosController extends Controller
             DB::rollBack();
             return response()->json([
                 'error' => 'Error al cancelar la asesoria.',
+                'detalles' => $e->getMessage()
+            ], 500);
+        }
+    }
+    // Calificaciones de la Asesoria
+    public function CalificarAsesoria(CalificarAsesoriaRequest $request)
+    {
+        try {
+            //Se inicia una transaccion donde tiene que completarse todo para que los cambios se guarden en la base de datos, si algo falla no hay cambios
+            DB::beginTransaction();
+
+            //Buscamos la Asesoria para tener los datos de la misma
+            $Asesoria = Asesorias::find($request->IdAsesoria);
+            if (!$Asesoria) {
+                return response()->json(['error' => 'Asesoria no encontrada.'], 404);
+            }
+
+            // Actualizamos la calificacion en el registro en la tabla de asesorias
+            $Asesoria->CalificacionAsesoria = $request->CalificacionAsesoria;
+            $Asesoria->save();
+
+            //Se hacen los cambios en la BD
+            DB::commit();
+
+            return response()->json([
+                'mensaje' => 'La Asesoria fue calificada exitosamente.',
+                'Asesoria' => $Asesoria
+            ], 201);
+            //Si hay alguna excepcion se hace rollBack
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'error' => 'Error al calificar la Asesoria.',
+                'detalles' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function CalificarAsesor(CalificarAsesorRequest $request)
+    {
+        try {
+            //Se inicia una transaccion donde tiene que completarse todo para que los cambios se guarden en la base de datos, si algo falla no hay cambios
+            DB::beginTransaction();
+
+            //Buscamos la Asesoria para tener los datos de la misma
+            $Asesoria = Asesorias::find($request->IdAsesoria);
+            if (!$Asesoria) {
+                return response()->json(['error' => 'Asesoria no encontrada.'], 404);
+            }
+
+            // Actualizamos la calificacion en el registro en la tabla de asesorias
+            $Asesoria->CalificacionAsesor = $request->CalificacionAsesor;
+            $Asesoria->save();
+
+            //Se hacen los cambios en la BD
+            DB::commit();
+
+            return response()->json([
+                'mensaje' => 'El Asesor fue calificado exitosamente.',
+                'Asesoria' => $Asesoria
+            ], 201);
+            //Si hay alguna excepcion se hace rollBack
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'error' => 'Error al calificar al Asesor.',
+                'detalles' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function CalificarAsesorado(CalificarAsesoradoRequest $request)
+    {
+        try {
+            //Se inicia una transaccion donde tiene que completarse todo para que los cambios se guarden en la base de datos, si algo falla no hay cambios
+            DB::beginTransaction();
+
+            //Buscamos la Asesoria para tener los datos de la misma
+            $Asesoria = Asesorias::find($request->IdAsesoria);
+            if (!$Asesoria) {
+                return response()->json(['error' => 'Asesoria no encontrada.'], 404);
+            }
+
+            // Actualizamos la calificacion en el registro en la tabla de asesorias
+            $Asesoria->CalificacionAsesorado = $request->CalificacionAsesorado;
+            $Asesoria->save();
+
+            //Se hacen los cambios en la BD
+            DB::commit();
+
+            return response()->json([
+                'mensaje' => 'El Asesorado fue calificado exitosamente.',
+                'Asesoria' => $Asesoria
+            ], 201);
+            //Si hay alguna excepcion se hace rollBack
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'error' => 'Error al calificar al Asesorado.',
                 'detalles' => $e->getMessage()
             ], 500);
         }
