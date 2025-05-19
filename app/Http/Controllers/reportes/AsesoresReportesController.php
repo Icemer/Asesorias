@@ -3,52 +3,52 @@
 namespace App\Http\Controllers\reportes;
 use App\Models\HorariosAsesor; 
 use App\Models\SolicitudesAsesoria;
-use Illuminate\Http\Request;
 use App\Models\Materias;
+use App\Models\MateriasAsesor;
+
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Models\MateriasAsesor;
+
 
 class AsesoresReportesController extends Controller
 {
     public function VerMateriasAsesor($idAsesor)
-{
-    $materias = DB::table('materias_asesor as ma')
-        ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
-        ->where('ma.IdAsesor', $idAsesor)
-        ->select([
-            'ma.IdMateriaAsesor as IdMateria',
-            'm.Nombre as NombreMateria'
-        ])
-        ->get();
+    {
+        $materias = DB::table('materias_asesor as ma')
+            ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
+            ->where('ma.IdAsesor', $idAsesor)
+            ->select([
+                'ma.IdMateriaAsesor as IdMateria',
+                'm.Nombre as NombreMateria'
+            ])
+            ->get();
 
-    if ($materias->isEmpty()) {
-        return response()->json(['mensaje' => 'Este asesor no tiene materias registradas'], 404);
+        if ($materias->isEmpty()) {
+            return response()->json(['mensaje' => 'Este asesor no tiene materias registradas'], 404);
+        }
+
+        return response()->json($materias);
     }
 
-    return response()->json($materias);
-}
+    public function VerHorariosAsesor($idAsesor)
+    {
+        $horarios = DB::table('horarios_asesor')
+            ->where('IdAsesor', $idAsesor)
+            ->select([
+                'IdHorarioAsesor as IdHorario',
+                'HoraInicial as HoraInicio',
+                'HoraFinal as HoraFin'
+            ])
+            ->get();
 
-public function VerHorariosAsesor($idAsesor)
-{
-    $horarios = DB::table('horarios_asesor')
-        ->where('IdAsesor', $idAsesor)
-        ->select([
-            'IdHorarioAsesor as IdHorario',
-            'HoraInicial as HoraInicio',
-            'HoraFinal as HoraFin'
-        ])
-        ->get();
+        if ($horarios->isEmpty()) {
+            return response()->json(['mensaje' => 'Este asesor no tiene horarios registrados'], 404);
+        }
 
-    if ($horarios->isEmpty()) {
-        return response()->json(['mensaje' => 'Este asesor no tiene horarios registrados'], 404);
+        return response()->json($horarios);
     }
-
-    return response()->json($horarios);
-}
-
- 
 
     public function VerSolicitudesAsesor() {
         $idAsesor = Auth::user()->asesor->IdAsesor;
@@ -93,5 +93,73 @@ public function VerHorariosAsesor($idAsesor)
         return response()->json($result);
     }
 
+    public function VerAsesoresPorCarrera($IdCarrera)
+    {
+        $asesores = DB::table('asesores as a')
+            ->join('carreras as c', 'a.IdCarrera', '=', 'c.IdCarrera')
+            ->where('a.IdCarrera', $IdCarrera)
+            ->select([
+                'a.IdAsesor',
+                'a.NoCuenta',
+                'a.Nombre',
+                'a.Semestre',
+                'c.Nombre as NombreCarrera'
+            ])
+            ->get();
 
+        if ($asesores->isEmpty()) {
+            return response()->json(['mensaje' => 'No hay asesores registrados en esta carrera.'], 404);
+        }
+
+        return response()->json($asesores);
+    }
+
+    public function VerAsesoresPorMateria($IdMateria)
+    {
+        $asesores = DB::table('materias_asesor as ma')
+            ->join('asesores as a', 'ma.IdAsesor', '=', 'a.IdAsesor')
+            ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
+            ->join('carreras as c', 'a.IdCarrera', '=', 'c.IdCarrera')
+            ->where('ma.IdMateria', $IdMateria)
+            ->select([
+                'a.IdAsesor',
+                'a.Nombre as NombreAsesor',
+                'a.NoCuenta',
+                'a.Semestre',
+                'c.Nombre as NombreCarrera',
+                'm.Nombre as NombreMateria'
+            ])
+            ->get();
+
+        if ($asesores->isEmpty()) {
+            return response()->json(['mensaje' => 'No hay asesores registrados para esta materia.'], 404);
+        }
+
+        return response()->json($asesores);
+    }
+
+    public function VerAsesoresPorHorario($HoraInicial, $HoraFinal)
+    {
+        $asesores = DB::table('horarios_asesor as ha')
+            ->join('asesores as a', 'ha.IdAsesor', '=', 'a.IdAsesor')
+            ->join('carreras as c', 'a.IdCarrera', '=', 'c.IdCarrera')
+            ->where('ha.HoraFinal', '>', $HoraInicial)
+            ->where('ha.HoraInicial', '<', $HoraFinal)
+            ->select([
+                'a.IdAsesor',
+                'a.Nombre as NombreAsesor',
+                'a.NoCuenta',
+                'a.Semestre',
+                'c.Nombre as NombreCarrera',
+                'ha.HoraInicial',
+                'ha.HoraFinal'
+            ])
+            ->get();
+
+        if ($asesores->isEmpty()) {
+            return response()->json(['mensaje' => 'No hay asesores disponibles en ese rango horario.'], 404);
+        }
+
+        return response()->json($asesores);
+    }
 }

@@ -51,3 +51,9 @@ Route::get('/VerHistorialAsesorias',[AsesoresReportesController::class,'VerHisto
 Route::post('/AgregarAsesorFavorito',[asesoradosProcesosController::class,'AgregarUsuarioFavorito'])->middleware('auth:sanctum');
 
 Route::get('/VerAsesoresFavoritos',[asesoradoReportesController::class,'VerAsesoresFavoritos'])->middleware('auth:sanctum');
+
+Route::get('/VerAsesoresFavoritos',[asesoradoReportesController::class,'VerAsesoresFavoritos'])->middleware('auth:sanctum');
+
+Route::get('/VerAsesoresPorCarrera/{IdCarrera}',[AsesoresReportesController::class,'VerAsesoresPorCarrera'])->middleware('auth:sanctum');
+Route::get('/VerAsesoresPorMateria/{IdMateria}',[AsesoresReportesController::class,'VerAsesoresPorMateria'])->middleware('auth:sanctum');
+Route::get('/VerAsesoresPorHora/{HoraInicial}/{HoraFinal}',[AsesoresReportesController::class,'VerAsesoresPorHora'])->middleware('auth:sanctum');
