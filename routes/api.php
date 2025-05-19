@@ -56,4 +56,4 @@ Route::get('/VerAsesoresFavoritos',[asesoradoReportesController::class,'VerAseso
 
 Route::get('/VerAsesoresPorCarrera/{IdCarrera}',[AsesoresReportesController::class,'VerAsesoresPorCarrera'])->middleware('auth:sanctum');
 Route::get('/VerAsesoresPorMateria/{IdMateria}',[AsesoresReportesController::class,'VerAsesoresPorMateria'])->middleware('auth:sanctum');
-Route::get('/VerAsesoresPorHora/{HoraInicial}/{HoraFinal}',[AsesoresReportesController::class,'VerAsesoresPorHora'])->middleware('auth:sanctum');
+Route::get('/VerAsesoresPorHorario/{HoraInicial}/{HoraFinal}',[AsesoresReportesController::class,'VerAsesoresPorHorario'])->middleware('auth:sanctum');
