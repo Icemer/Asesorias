@@ -11,6 +11,7 @@ use App\Http\Controllers\MateriaAsesorController;
 use App\Http\Controllers\reportes\HorarioReportesController;
 use App\Http\Controllers\reportes\AsesoresReportesController;
 use App\Http\Controllers\reportes\asesoradoReportesController;
+use App\Http\Controllers\reportes\SolicitudesReportesController;
 
 Route::resource('asesores', AsesoresController::class);
 Route::post('/login',[LoginController::class,'authenticate'])->name('Login');
@@ -57,3 +58,11 @@ Route::get('/VerAsesoresFavoritos',[asesoradoReportesController::class,'VerAseso
 Route::get('/VerAsesoresPorCarrera/{IdCarrera}',[AsesoresReportesController::class,'VerAsesoresPorCarrera'])->middleware('auth:sanctum');
 Route::get('/VerAsesoresPorMateria/{IdMateria}',[AsesoresReportesController::class,'VerAsesoresPorMateria'])->middleware('auth:sanctum');
 Route::get('/VerAsesoresPorHorario/{HoraInicial}/{HoraFinal}',[AsesoresReportesController::class,'VerAsesoresPorHorario'])->middleware('auth:sanctum');
+
+Route::get('/VerSolicitudesPorAsesor/{IdAsesor}',[SolicitudesReportesController::class,'VerSolicitudesPorAsesor'])->middleware('auth:sanctum');
+Route::get('/VerSolicitudesPorAsesorado/{IdAsesorado}',[SolicitudesReportesController::class,'VerSolicitudesPorAsesorado'])->middleware('auth:sanctum');
+Route::get('/VerSolicitudesPorDia/',[SolicitudesReportesController::class,'VerSolicitudesPorDia'])->middleware('auth:sanctum');
+Route::get('/VerSolicitudesPorMateria/',[SolicitudesReportesController::class,'VerSolicitudesPorMateria'])->middleware('auth:sanctum');
+Route::get('/VerSolicitudesPorModalidad/',[SolicitudesReportesController::class,'VerSolicitudesPorModalidad'])->middleware('auth:sanctum');
+Route::get('/VerSolicitudesPorHorario/',[SolicitudesReportesController::class,'VerSolicitudesPorHorario'])->middleware('auth:sanctum');
+Route::get('/VerSolicitudesPorEstado/',[SolicitudesReportesController::class,'VerSolicitudesPorEstado'])->middleware('auth:sanctum');
