@@ -25,6 +25,7 @@ use App\Models\MotivosCancelacionAsesoria;
 use App\Notifications\SolicitudAsesoriaRecibida;
 use App\Models\MateriasAsesor;
 use App\Traits\NombreCompletoTrait;
+use App\Traits\CrearUsuarioTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
