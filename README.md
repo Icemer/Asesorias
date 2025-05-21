@@ -57,6 +57,23 @@ Esta documentación describe los endpoints disponibles en la API desarrollada co
 | **Endpoint** `/AgregarAsesorFavorito` | Implementar calificación de la asesoría (asesor y asesorado califican por separado). |  |
 
 ---
+# 🗂️ Estado del proyecto - Sistema de Asesorías (21/05/2025)
+
+| 🟢 Hecho | 🟡 En proceso | 🔴 Por hacer |
+|---------|---------------|--------------|
+| **Endpoint** `/CalificarAsesor` | DELETE AsesoresFavoritos | Endpoint para que el asesor inscriba mas materias  |
+| **Endpoint** `/CalificarAsesorado` |Endpoint para Subir Evidencia  | Implementar recordatorios para las asesorias |
+| **Endpoint** `/CalificarAsesoria` | Endpoint para confirmar evidencia  | Implementar un chat basico entre asesor y asesorado cuando se acepte la asesoria  |
+| **Endpoint** `/VerAsesoresPorCarerra` | Notificaciones de cancelación y confirmación  |  |
+| **Endpoint** `/VerAsesoresPorMateria` | Endpoint para reportar a un usuario   |  |
+| **Endpoint** `/VerAsesoresPorHorario` | Endpoint para que el **asesorado y asesor confirmen si asistirán** a la asesoría    |  |
+| Reportes de las solicitudes por filtros(por asesor/asesorado,por materia, por modalidad etc.) | Evitar que un asesorado solicite una asesoría **en la misma hora y día** que ya tiene otra. |  |
+| **Endpoint** `/CancelarSolicitudAsesoria` | |  |
+| **Endpoint** `/CancelarAsesoria` | |  |
+| **Endpoint** `/VerAsesoresFavoritos` |  |  |
+| **Endpoint** `/AgregarAsesorFavorito` | |  |
+
+---
 ## Base de Datos
 
 ### Tabla: users
