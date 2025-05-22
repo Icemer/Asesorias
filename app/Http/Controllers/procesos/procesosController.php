@@ -63,22 +63,22 @@ class ProcesosController extends Controller
 
             // Construir nombre completo
             $nombreCompleto = $this->construirNombreCompleto($alumno);
-            /* Crear usuario
+            // Crear usuario
             $user = User::create([
                 'name' => $nombreCompleto,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
                 'Usuario' => $request->no_cuenta,
                 'TipoUsuario' => "A"
-            ]);      */
+            ]);
 
             // Registrar como asesor o asesorado
             if ($request->boolean('asesor')) {
-
+                /*
                 $TipoUsuario = "Asesor";
 
                 $user = $this->CrearUsuarioTrait($request,$nombreCompleto,$TipoUsuario);
-
+                */
                 // Crear al asesor y obtener el ID
                 $asesor = Asesores::create([
                     'NoCuenta' => $request->no_cuenta,
@@ -96,10 +96,6 @@ class ProcesosController extends Controller
                 }
             }
             } elseif ($request->boolean('asesorado')) {
-
-                $TipoUsuario = "Asesorado";
-
-                $user = $this->CrearUsuarioTrait($request,$nombreCompleto,$TipoUsuario);
 
                 Asesorados::create([
                     'NoCuenta' => $request->no_cuenta,
