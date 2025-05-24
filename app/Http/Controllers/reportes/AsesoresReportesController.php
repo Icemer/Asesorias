@@ -151,9 +151,10 @@ class AsesoresReportesController extends Controller
                 'a.NoCuenta',
                 'a.Semestre',
                 'c.Nombre as NombreCarrera',
-                'ha.HoraInicial',
-                'ha.HoraFinal'
+                DB::raw('MIN(ha.HoraInicial) as HoraInicial'),
+                DB::raw('MAX(ha.HoraFinal) as HoraFinal')
             ])
+            ->groupBy('a.IdAsesor', 'a.Nombre', 'a.NoCuenta', 'a.Semestre', 'c.Nombre')
             ->get();
 
         if ($asesores->isEmpty()) {

@@ -8,12 +8,6 @@ use App\Models\MateriasAsesor;
 use App\Models\Asesorados;
 use App\Models\Asesores;
 
-use App\Http\Requests\VerSolicitudesPorDiaRequest;
-use App\Http\Requests\VerSolicitudesPorMateriaRequest;
-use App\Http\Requests\VerSolicitudesPorModalidadRequest;
-use App\Http\Requests\VerSolicitudesPorHorarioRequest;
-use App\Http\Requests\VerSolicitudesPorEstadoRequest;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -22,120 +16,154 @@ use App\Http\Controllers\Controller;
 
 class SolicitudesReportesController extends Controller
 {
-    public function VerSolicitudesPorAsesor($IdAsesor)
+    public function VerSolicitudes($IdAlumno,$TipoUsuario)
     {
-        $solicitudes = DB::table('solicitudes_asesoria as sa')
-            ->join('asesores as a', 'sa.IdAsesor', '=', 'a.IdAsesor')
-            ->join('asesorados as ad', 'sa.IdAsesorado', '=', 'ad.IdAsesorado')
-            ->join('materias_asesor as ma', 'sa.IdMateriaAsesor', '=', 'ma.IdMateriaAsesor')
-            ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
-            ->join('horarios_asesor as h', 'sa.IdHorarioAsesor', '=', 'h.IdHorarioAsesor')
-            ->leftJoin('motivos_cancelacion_solicitud as mc', 'sa.IdSolicitudAsesoria', '=', 'mc.IdSolicitudAsesoria')
-            ->where('a.IdAsesor', $IdAsesor)
-            ->select([
-                'a.Nombre as NombreAsesor',
-                'ad.Nombre as NombreAsesorado',
-                'm.Nombre as NombreMateria',
-                'h.HoraInicial',
-                'h.HoraFinal',
-                'sa.Dia',
-                'sa.Modalidad',
-                DB::raw("
-                    CASE sa.EstadoSolicitud
-                        WHEN 'P' THEN 'Pendiente'
-                        WHEN 'A' THEN 'Aceptada'
-                        WHEN 'C' THEN 'Cancelada'
-                        WHEN 'R' THEN 'Rechazada'
-                        ELSE 'Desconocido'
-                    END as Estado"
-                ),
-                DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Motivo, NULL) as MotivoCancelacion"),
-                DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Cancelador, NULL) as Cancelador")
+        $query = DB::table('solicitudes_asesoria as sa')
+            ->join('asesores as a','sa.IdAsesor','=','a.IdAsesor')
+            ->join('asesorados as as','sa.IdAsesorado','=','as.IdAsesorado')
+            ->join('materias_asesor as ma','sa.IdMateriaAsesor','=','ma.IdMateriaAsesor')
+            ->join('materias as m','ma.IdMateria','=','m.IdMateria')
+            ->join('horarios_asesor as ha','sa.IdHorarioAsesor','=','ha.IdHorarioAsesor')
+            ->leftjoin('motivos_cancelacion_solicitud as mc','sa.IdSolicitudAsesoria','=','mc.IdSolicitudAsesoria');
+        
+        if($TipoUsuario == 1){
+            $query->where('sa.IdAsesor',$IdAlumno);
+        }elseif($TipoUsuario == 2){
+            $query->where('sa.IdAsesorado',$IdAlumno);
+        }else{
+            return response()->json(['mensaje' => 'Debe proporcionar un Tipo de usuario'], 400);
+        }
+            
+        $solicitudes = 
+            $query->select([
+            'a.Nombre as NombreAsesor',
+            'as.Nombre as NombreAsesorado',
+            'm.Nombre as NombreMateria',
+            'ha.HoraInicial',
+            'ha.HoraFinal',
+            'sa.Dia',
+            'sa.Modalidad',
+            
+            DB::raw("
+                CASE sa.EstadoSolicitud
+                    WHEN 'P' THEN 'Pendiente'
+                    WHEN 'A' THEN 'Aceptada'
+                    WHEN 'C' THEN 'Cancelada'
+                    WHEN 'R' THEN 'Rechazada'
+                    ELSE 'Desconocido'
+                END as Estado"
+            ),
+            DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Motivo, NULL) as MotivoCancelacion"),
+            DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Cancelador, NULL) as Cancelador")
             ])
             ->orderBy('sa.Dia')
             ->get();
 
         if ($solicitudes->isEmpty()) {
-            return response()->json(['mensaje' => 'Este asesor no tiene solicitudes registradas.'], 404);
+            if($TipoUsuario == 1){
+                return response()->json(['mensaje' => 'Este asesor no tiene solicitudes registradas.'], 404);
+            }elseif($TipoUsuario == 2){   
+                return response()->json(['mensaje' => 'Este asesorado no tiene solicitudes registradas.'], 404);
+            }
         }
 
         return response()->json($solicitudes);
     }
 
-    public function VerSolicitudesPorAsesorado($IdAsesorado)
+    public function VerSolicitudesPorDia($IdAlumno,$TipoUsuario,$Dia)
     {
-        $solicitudes = DB::table('solicitudes_asesoria as sa')
-            ->join('asesores as a', 'sa.IdAsesor', '=', 'a.IdAsesor')
-            ->join('asesorados as ad', 'sa.IdAsesorado', '=', 'ad.IdAsesorado')
-            ->join('materias_asesor as ma', 'sa.IdMateriaAsesor', '=', 'ma.IdMateriaAsesor')
-            ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
-            ->join('horarios_asesor as h', 'sa.IdHorarioAsesor', '=', 'h.IdHorarioAsesor')
-            ->leftJoin('motivos_cancelacion_solicitud as mc', 'sa.IdSolicitudAsesoria', '=', 'mc.IdSolicitudAsesoria')
-            ->where('ad.IdAsesorado', $IdAsesorado)
-            ->select([
-                'a.Nombre as NombreAsesor',
-                'ad.Nombre as NombreAsesorado',
-                'm.Nombre as NombreMateria',
-                'h.HoraInicial',
-                'h.HoraFinal',
-                'sa.Dia',
-                'sa.Modalidad',
-                DB::raw("
-                    CASE sa.EstadoSolicitud
-                        WHEN 'P' THEN 'Pendiente'
-                        WHEN 'A' THEN 'Aceptada'
-                        WHEN 'C' THEN 'Cancelada'
-                        WHEN 'R' THEN 'Rechazada'
-                        ELSE 'Desconocido'
-                    END as Estado"
-                ),
-                DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Motivo, NULL) as MotivoCancelacion"),
-                DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Cancelador, NULL) as Cancelador")
+        $query = DB::table('solicitudes_asesoria as sa')
+            ->join('asesores as a','sa.IdAsesor','=','a.IdAsesor')
+            ->join('asesorados as as','sa.IdAsesorado','=','as.IdAsesorado')
+            ->join('materias_asesor as ma','sa.IdMateriaAsesor','=','ma.IdMateriaAsesor')
+            ->join('materias as m','ma.IdMateria','=','m.IdMateria')
+            ->join('horarios_asesor as ha','sa.IdHorarioAsesor','=','ha.IdHorarioAsesor')
+            ->leftjoin('motivos_cancelacion_solicitud as mc','sa.IdSolicitudAsesoria','=','mc.IdSolicitudAsesoria');
+
+        if($TipoUsuario == 1){
+            $query->where('sa.IdAsesor',$IdAlumno);
+        }elseif($TipoUsuario == 2){
+            $query->where('sa.IdAsesorado',$IdAlumno);
+        }else{
+            return response()->json(['mensaje' => 'Debe proporcionar un Tipo de usuario'], 400);
+        }
+
+        if ($Dia) {
+            $query->where('sa.Dia', $Dia);
+        }else{
+            return response()->json(['mensaje' => 'Debe proporcionar un Dia'], 400);
+        }
+
+        $solicitudes = 
+            $query->select([
+            'a.Nombre as NombreAsesor',
+            'as.Nombre as NombreAsesorado',
+            'm.Nombre as NombreMateria',
+            'ha.HoraInicial',
+            'ha.HoraFinal',
+            'sa.Dia',
+            'sa.Modalidad',
+            
+            DB::raw("
+                CASE sa.EstadoSolicitud
+                    WHEN 'P' THEN 'Pendiente'
+                    WHEN 'A' THEN 'Aceptada'
+                    WHEN 'C' THEN 'Cancelada'
+                    WHEN 'R' THEN 'Rechazada'
+                    ELSE 'Desconocido'
+                END as Estado"
+            ),
+            DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Motivo, NULL) as MotivoCancelacion"),
+            DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Cancelador, NULL) as Cancelador")
             ])
             ->orderBy('sa.Dia')
             ->get();
 
         if ($solicitudes->isEmpty()) {
-            return response()->json(['mensaje' => 'Este asesorado no tiene solicitudes registradas.'], 404);
+            if($TipoUsuario == 1){
+                return response()->json(['mensaje' => 'Este asesor no tiene solicitudes registradas para ese Dia.'], 404);
+            }elseif($TipoUsuario == 2){   
+                return response()->json(['mensaje' => 'Este asesorado no tiene solicitudes registradas para ese Dia.'], 404);
+            }
         }
 
         return response()->json($solicitudes);
     }
 
-    public function VerSolicitudesPorDia(VerSolicitudesPorDiaRequest $request)
+    public function VerSolicitudesPorMateria($IdAlumno,$TipoUsuario,$IdMateria)
     {
-        $idAsesor = $request->query('IdAsesor');
-        $idAsesorado = $request->query('IdAsesorado');
-        $dia = $request->query('Dia');
-
         $query = DB::table('solicitudes_asesoria as sa')
-            ->join('asesores as a', 'sa.IdAsesor', '=', 'a.IdAsesor')
-            ->join('asesorados as ad', 'sa.IdAsesorado', '=', 'ad.IdAsesorado')
-            ->join('materias_asesor as ma', 'sa.IdMateriaAsesor', '=', 'ma.IdMateriaAsesor')
-            ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
-            ->join('horarios_asesor as h', 'sa.IdHorarioAsesor', '=', 'h.IdHorarioAsesor')
-            ->leftJoin('motivos_cancelacion_solicitud as mc', 'sa.IdSolicitudAsesoria', '=', 'mc.IdSolicitudAsesoria');
+            ->join('asesores as a','sa.IdAsesor','=','a.IdAsesor')
+            ->join('asesorados as as','sa.IdAsesorado','=','as.IdAsesorado')
+            ->join('materias_asesor as ma','sa.IdMateriaAsesor','=','ma.IdMateriaAsesor')
+            ->join('materias as m','ma.IdMateria','=','m.IdMateria')
+            ->join('horarios_asesor as ha','sa.IdHorarioAsesor','=','ha.IdHorarioAsesor')
+            ->leftjoin('motivos_cancelacion_solicitud as mc','sa.IdSolicitudAsesoria','=','mc.IdSolicitudAsesoria');
 
-        if ($idAsesor) {
-            $query->where('sa.IdAsesor', $idAsesor);
-        } elseif ($idAsesorado) {
-            $query->where('sa.IdAsesorado', $idAsesorado);
-        } else {
-            return response()->json(['mensaje' => 'Debe proporcionar idAsesor o idAsesorado'], 400);
+        if($TipoUsuario == 1){
+            $query->where('sa.IdAsesor',$IdAlumno);
+        }elseif($TipoUsuario == 2){
+            $query->where('sa.IdAsesorado',$IdAlumno);
+        }else{
+            return response()->json(['mensaje' => 'Debe proporcionar un Tipo de usuario'], 400);
         }
 
-        if ($dia) {
-            $query->whereDate('sa.Dia', $dia);
+        if ($IdMateria) {
+            $query->where('m.IdMateria', $IdMateria);
+        }else{
+            return response()->json(['mensaje' => 'Debe proporcionar una Materia'], 400);
         }
 
-        $solicitudes = $query->select([
+        $solicitudes = 
+            $query->select([
             'a.Nombre as NombreAsesor',
-            'ad.Nombre as NombreAsesorado',
+            'as.Nombre as NombreAsesorado',
             'm.Nombre as NombreMateria',
-            'h.HoraInicial',
-            'h.HoraFinal',
+            'ha.HoraInicial',
+            'ha.HoraFinal',
             'sa.Dia',
             'sa.Modalidad',
+            
             DB::raw("
                 CASE sa.EstadoSolicitud
                     WHEN 'P' THEN 'Pendiente'
@@ -147,51 +175,55 @@ class SolicitudesReportesController extends Controller
             ),
             DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Motivo, NULL) as MotivoCancelacion"),
             DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Cancelador, NULL) as Cancelador")
-        ])
-        ->orderBy('sa.Dia')
-        ->get();
+            ])
+            ->orderBy('sa.Dia')
+            ->get();
 
         if ($solicitudes->isEmpty()) {
-            return response()->json(['mensaje' => 'No se encontraron solicitudes con los filtros indicados.'], 404);
+            if($TipoUsuario == 1){
+                return response()->json(['mensaje' => 'Este asesor no tiene solicitudes registradas para esa Materia.'], 404);
+            }elseif($TipoUsuario == 2){   
+                return response()->json(['mensaje' => 'Este asesorado no tiene solicitudes registradas para esa Materia.'], 404);
+            }
         }
 
         return response()->json($solicitudes);
     }
 
-    public function VerSolicitudesPorMateria(VerSolicitudesPorMateriaRequest $request)
+    public function VerSolicitudesPorModalidad($IdAlumno,$TipoUsuario,$Modalidad)
     {
-        $idAsesor = $request->query('IdAsesor');
-        $idAsesorado = $request->query('IdAsesorado');
-        $idMateria = $request->query('IdMateria');
-
         $query = DB::table('solicitudes_asesoria as sa')
-            ->join('asesores as a', 'sa.IdAsesor', '=', 'a.IdAsesor')
-            ->join('asesorados as ad', 'sa.IdAsesorado', '=', 'ad.IdAsesorado')
-            ->join('materias_asesor as ma', 'sa.IdMateriaAsesor', '=', 'ma.IdMateriaAsesor')
-            ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
-            ->join('horarios_asesor as h', 'sa.IdHorarioAsesor', '=', 'h.IdHorarioAsesor')
-            ->leftJoin('motivos_cancelacion_solicitud as mc', 'sa.IdSolicitudAsesoria', '=', 'mc.IdSolicitudAsesoria');
+            ->join('asesores as a','sa.IdAsesor','=','a.IdAsesor')
+            ->join('asesorados as as','sa.IdAsesorado','=','as.IdAsesorado')
+            ->join('materias_asesor as ma','sa.IdMateriaAsesor','=','ma.IdMateriaAsesor')
+            ->join('materias as m','ma.IdMateria','=','m.IdMateria')
+            ->join('horarios_asesor as ha','sa.IdHorarioAsesor','=','ha.IdHorarioAsesor')
+            ->leftjoin('motivos_cancelacion_solicitud as mc','sa.IdSolicitudAsesoria','=','mc.IdSolicitudAsesoria');
 
-        if ($idAsesor) {
-            $query->where('sa.IdAsesor', $idAsesor);
-        } elseif ($idAsesorado) {
-            $query->where('sa.IdAsesorado', $idAsesorado);
-        } else {
-            return response()->json(['mensaje' => 'Debe proporcionar idAsesor o idAsesorado'], 400);
+        if($TipoUsuario == 1){
+            $query->where('sa.IdAsesor',$IdAlumno);
+        }elseif($TipoUsuario == 2){
+            $query->where('sa.IdAsesorado',$IdAlumno);
+        }else{
+            return response()->json(['mensaje' => 'Debe proporcionar un Tipo de usuario'], 400);
         }
 
-        if ($idMateria) {
-            $query->where('ma.IdMateria', $idMateria);
+        if ($Modalidad) {
+            $query->where('sa.Modalidad', $Modalidad);
+        }else{
+            return response()->json(['mensaje' => 'Debe proporcionar una Modalidad'], 400);
         }
 
-        $solicitudes = $query->select([
+        $solicitudes = 
+            $query->select([
             'a.Nombre as NombreAsesor',
-            'ad.Nombre as NombreAsesorado',
+            'as.Nombre as NombreAsesorado',
             'm.Nombre as NombreMateria',
-            'h.HoraInicial',
-            'h.HoraFinal',
+            'ha.HoraInicial',
+            'ha.HoraFinal',
             'sa.Dia',
             'sa.Modalidad',
+            
             DB::raw("
                 CASE sa.EstadoSolicitud
                     WHEN 'P' THEN 'Pendiente'
@@ -203,121 +235,56 @@ class SolicitudesReportesController extends Controller
             ),
             DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Motivo, NULL) as MotivoCancelacion"),
             DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Cancelador, NULL) as Cancelador")
-        ])
-        ->orderBy('sa.Dia')
-        ->get();
+            ])
+            ->orderBy('sa.Dia')
+            ->get();
 
         if ($solicitudes->isEmpty()) {
-            return response()->json(['mensaje' => 'No se encontraron solicitudes con los filtros indicados.'], 404);
+            if($TipoUsuario == 1){
+                return response()->json(['mensaje' => 'Este asesor no tiene solicitudes registradas para esta Modalidad.'], 404);
+            }elseif($TipoUsuario == 2){   
+                return response()->json(['mensaje' => 'Este asesorado no tiene solicitudes registradas para esta Modalidad.'], 404);
+            }
         }
 
         return response()->json($solicitudes);
     }
 
-    public function VerSolicitudesPorModalidad(VerSolicitudesPorModalidadRequest $request)
+    public function VerSolicitudesPorHorario($IdAlumno,$TipoUsuario,$HoraInicial,$HoraFinal)
     {
-        $idAsesor = $request->query('IdAsesor');
-        $idAsesorado = $request->query('IdAsesorado');
-        $modalidad = $request->query('Modalidad');
 
-        if (!$modalidad) {
-            return response()->json(['mensaje' => 'Debe proporcionar la modalidad'], 400);
-        }
-
-        $query = DB::table('solicitudes_asesoria as sa')
-            ->join('asesores as a', 'sa.IdAsesor', '=', 'a.IdAsesor')
-            ->join('asesorados as ad', 'sa.IdAsesorado', '=', 'ad.IdAsesorado')
-            ->join('materias_asesor as ma', 'sa.IdMateriaAsesor', '=', 'ma.IdMateriaAsesor')
-            ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
-            ->join('horarios_asesor as h', 'sa.IdHorarioAsesor', '=', 'h.IdHorarioAsesor')
-            ->leftJoin('motivos_cancelacion_solicitud as mc', 'sa.IdSolicitudAsesoria', '=', 'mc.IdSolicitudAsesoria');
-
-        if ($idAsesor) {
-            $query->where('sa.IdAsesor', $idAsesor);
-        } elseif ($idAsesorado) {
-            $query->where('sa.IdAsesorado', $idAsesorado);
-        } else {
-            return response()->json(['mensaje' => 'Debe proporcionar idAsesor o idAsesorado'], 400);
-        }
-
-        $query->where('sa.Modalidad', $modalidad);
-
-        $solicitudes = $query->select([
-            'a.Nombre as NombreAsesor',
-            'ad.Nombre as NombreAsesorado',
-            'm.Nombre as NombreMateria',
-            'h.HoraInicial',
-            'h.HoraFinal',
-            'sa.Dia',
-            'sa.Modalidad',
-            DB::raw("
-                CASE sa.EstadoSolicitud
-                    WHEN 'P' THEN 'Pendiente'
-                    WHEN 'A' THEN 'Aceptada'
-                    WHEN 'C' THEN 'Cancelada'
-                    WHEN 'R' THEN 'Rechazada'
-                    ELSE 'Desconocido'
-                END as Estado"
-            ),
-            DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Motivo, NULL) as MotivoCancelacion"),
-            DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Cancelador, NULL) as Cancelador")
-        ])
-        ->orderBy('sa.Dia')
-        ->get();
-
-        if ($solicitudes->isEmpty()) {
-            return response()->json(['mensaje' => 'No se encontraron solicitudes con los filtros indicados.'], 404);
-        }
-
-        return response()->json($solicitudes);
-    }
-
-    public function VerSolicitudesPorHorario(VerSolicitudesPorHorarioRequest $request)
-    {
-        $idAsesor = $request->query('IdAsesor');
-        $idAsesorado = $request->query('IdAsesorado');
-        $horaInicial = $request->query('HoraInicial');
-        $horaFinal = $request->query('HoraFinal');
-
-        if (!$horaInicial || !$horaFinal) {
+        if (!$HoraInicial || !$HoraFinal) {
             return response()->json(['mensaje' => 'Debe proporcionar HoraInicial y HoraFinal'], 400);
         }
 
         $query = DB::table('solicitudes_asesoria as sa')
-            ->join('asesores as a', 'sa.IdAsesor', '=', 'a.IdAsesor')
-            ->join('asesorados as ad', 'sa.IdAsesorado', '=', 'ad.IdAsesorado')
-            ->join('materias_asesor as ma', 'sa.IdMateriaAsesor', '=', 'ma.IdMateriaAsesor')
-            ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
-            ->join('horarios_asesor as h', 'sa.IdHorarioAsesor', '=', 'h.IdHorarioAsesor')
-            ->leftJoin('motivos_cancelacion_solicitud as mc', 'sa.IdSolicitudAsesoria', '=', 'mc.IdSolicitudAsesoria');
+            ->join('asesores as a','sa.IdAsesor','=','a.IdAsesor')
+            ->join('asesorados as as','sa.IdAsesorado','=','as.IdAsesorado')
+            ->join('materias_asesor as ma','sa.IdMateriaAsesor','=','ma.IdMateriaAsesor')
+            ->join('materias as m','ma.IdMateria','=','m.IdMateria')
+            ->join('horarios_asesor as ha','sa.IdHorarioAsesor','=','ha.IdHorarioAsesor')
+            ->leftjoin('motivos_cancelacion_solicitud as mc','sa.IdSolicitudAsesoria','=','mc.IdSolicitudAsesoria')
+            ->where('ha.HoraInicial','>=',$HoraInicial)
+            ->where('ha.HoraFinal', '<=', $HoraFinal);
 
-        if ($idAsesor) {
-            $query->where('sa.IdAsesor', $idAsesor);
-        } elseif ($idAsesorado) {
-            $query->where('sa.IdAsesorado', $idAsesorado);
-        } else {
-            return response()->json(['mensaje' => 'Debe proporcionar idAsesor o idAsesorado'], 400);
+        if($TipoUsuario == 1){
+            $query->where('sa.IdAsesor',$IdAlumno);
+        }elseif($TipoUsuario == 2){
+            $query->where('sa.IdAsesorado',$IdAlumno);
+        }else{
+            return response()->json(['mensaje' => 'Debe proporcionar un Tipo de usuario'], 400);
         }
 
-        // Filtramos solicitudes cuyo horario se solapa con el rango dado
-        $query->where(function($q) use ($horaInicial, $horaFinal) {
-            $q->whereBetween('h.HoraInicial', [$horaInicial, $horaFinal])
-            ->orWhereBetween('h.HoraFinal', [$horaInicial, $horaFinal])
-            ->orWhere(function($q2) use ($horaInicial, $horaFinal) {
-                // Casos donde el horario cubre completamente el rango buscado
-                $q2->where('h.HoraInicial', '<=', $horaInicial)
-                    ->where('h.HoraFinal', '>=', $horaFinal);
-            });
-        });
-
-        $solicitudes = $query->select([
+        $solicitudes = 
+            $query->select([
             'a.Nombre as NombreAsesor',
-            'ad.Nombre as NombreAsesorado',
+            'as.Nombre as NombreAsesorado',
             'm.Nombre as NombreMateria',
-            'h.HoraInicial',
-            'h.HoraFinal',
+            'ha.HoraInicial',
+            'ha.HoraFinal',
             'sa.Dia',
             'sa.Modalidad',
+            
             DB::raw("
                 CASE sa.EstadoSolicitud
                     WHEN 'P' THEN 'Pendiente'
@@ -329,51 +296,55 @@ class SolicitudesReportesController extends Controller
             ),
             DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Motivo, NULL) as MotivoCancelacion"),
             DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Cancelador, NULL) as Cancelador")
-        ])
-        ->orderBy('sa.Dia')
-        ->get();
+            ])
+            ->orderBy('sa.Dia')
+            ->get();
 
         if ($solicitudes->isEmpty()) {
-            return response()->json(['mensaje' => 'No se encontraron solicitudes con los filtros indicados.'], 404);
+            if($TipoUsuario == 1){
+                return response()->json(['mensaje' => 'Este asesor no tiene solicitudes registradas entre estos horarios.'], 404);
+            }elseif($TipoUsuario == 2){   
+                return response()->json(['mensaje' => 'Este asesorado no tiene solicitudes registradas entre estos horarios.'], 404);
+            }
         }
 
         return response()->json($solicitudes);
     }
 
-    public function VerSolicitudesPorEstado(VerSolicitudesPorEstadoRequest $request)
+    public function VerSolicitudesPorEstado($IdAlumno,$TipoUsuario,$Estado)
     {
-        $idAsesor = $request->query('IdAsesor');
-        $idAsesorado = $request->query('IdAsesorado');
-        $estado = $request->query('EstadoSolicitud'); // P, A, C, R
-
         $query = DB::table('solicitudes_asesoria as sa')
-            ->join('asesores as a', 'sa.IdAsesor', '=', 'a.IdAsesor')
-            ->join('asesorados as ad', 'sa.IdAsesorado', '=', 'ad.IdAsesorado')
-            ->join('materias_asesor as ma', 'sa.IdMateriaAsesor', '=', 'ma.IdMateriaAsesor')
-            ->join('materias as m', 'ma.IdMateria', '=', 'm.IdMateria')
-            ->join('horarios_asesor as h', 'sa.IdHorarioAsesor', '=', 'h.IdHorarioAsesor')
-            ->leftJoin('motivos_cancelacion_solicitud as mc', 'sa.IdSolicitudAsesoria', '=', 'mc.IdSolicitudAsesoria');
+            ->join('asesores as a','sa.IdAsesor','=','a.IdAsesor')
+            ->join('asesorados as as','sa.IdAsesorado','=','as.IdAsesorado')
+            ->join('materias_asesor as ma','sa.IdMateriaAsesor','=','ma.IdMateriaAsesor')
+            ->join('materias as m','ma.IdMateria','=','m.IdMateria')
+            ->join('horarios_asesor as ha','sa.IdHorarioAsesor','=','ha.IdHorarioAsesor')
+            ->leftjoin('motivos_cancelacion_solicitud as mc','sa.IdSolicitudAsesoria','=','mc.IdSolicitudAsesoria');
 
-        if ($idAsesor) {
-            $query->where('sa.IdAsesor', $idAsesor);
-        } elseif ($idAsesorado) {
-            $query->where('sa.IdAsesorado', $idAsesorado);
-        } else {
-            return response()->json(['mensaje' => 'Debe proporcionar IdAsesor o IdAsesorado'], 400);
+        if($TipoUsuario == 1){
+            $query->where('sa.IdAsesor',$IdAlumno);
+        }elseif($TipoUsuario == 2){
+            $query->where('sa.IdAsesorado',$IdAlumno);
+        }else{
+            return response()->json(['mensaje' => 'Debe proporcionar un Tipo de usuario'], 400);
         }
 
-        if ($estado) {
-            $query->where('sa.EstadoSolicitud', $estado);
+        if ($Estado) {
+            $query->where('sa.EstadoSolicitud', $Estado);
+        }else{
+            return response()->json(['mensaje' => 'Debe proporcionar un Estado'], 400);
         }
 
-        $solicitudes = $query->select([
+        $solicitudes = 
+            $query->select([
             'a.Nombre as NombreAsesor',
-            'ad.Nombre as NombreAsesorado',
+            'as.Nombre as NombreAsesorado',
             'm.Nombre as NombreMateria',
-            'h.HoraInicial',
-            'h.HoraFinal',
+            'ha.HoraInicial',
+            'ha.HoraFinal',
             'sa.Dia',
             'sa.Modalidad',
+            
             DB::raw("
                 CASE sa.EstadoSolicitud
                     WHEN 'P' THEN 'Pendiente'
@@ -381,16 +352,20 @@ class SolicitudesReportesController extends Controller
                     WHEN 'C' THEN 'Cancelada'
                     WHEN 'R' THEN 'Rechazada'
                     ELSE 'Desconocido'
-                END as Estado
-            "),
+                END as Estado"
+            ),
             DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Motivo, NULL) as MotivoCancelacion"),
             DB::raw("IF(sa.EstadoSolicitud = 'C', mc.Cancelador, NULL) as Cancelador")
-        ])
-        ->orderBy('sa.Dia')
-        ->get();
+            ])
+            ->orderBy('sa.Dia')
+            ->get();
 
         if ($solicitudes->isEmpty()) {
-            return response()->json(['mensaje' => 'No se encontraron solicitudes con los filtros indicados.'], 404);
+            if($TipoUsuario == 1){
+                return response()->json(['mensaje' => 'Este asesor no tiene solicitudes registradas con este Estado.'], 404);
+            }elseif($TipoUsuario == 2){   
+                return response()->json(['mensaje' => 'Este asesorado no tiene solicitudes registradas con este Estado.'], 404);
+            }
         }
 
         return response()->json($solicitudes);
