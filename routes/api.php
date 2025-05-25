@@ -13,6 +13,7 @@ use App\Http\Controllers\reportes\HorarioReportesController;
 use App\Http\Controllers\reportes\AsesoresReportesController;
 use App\Http\Controllers\reportes\asesoradoReportesController;
 use App\Http\Controllers\reportes\SolicitudesReportesController;
+use App\Http\Controllers\reportes\AsesoriasReportesController;
 
 Route::resource('asesores', AsesoresController::class);
 Route::post('/login',[LoginController::class,'authenticate'])->name('Login');
@@ -64,3 +65,10 @@ Route::get('/VerSolicitudesPorMateria/{IdAlumno}/{TipoUsuario}/{IdMateria}',[Sol
 Route::get('/VerSolicitudesPorModalidad/{IdAlumno}/{TipoUsuario}/{Modalidad}',[SolicitudesReportesController::class,'VerSolicitudesPorModalidad'])->middleware('auth:sanctum');
 Route::get('/VerSolicitudesPorHorario/{IdAlumno}/{TipoUsuario}/{HoraInicial}/{HoraFinal}',[SolicitudesReportesController::class,'VerSolicitudesPorHorario'])->middleware('auth:sanctum');
 Route::get('/VerSolicitudesPorEstado/{IdAlumno}/{TipoUsuario}/{Estado}',[SolicitudesReportesController::class,'VerSolicitudesPorEstado'])->middleware('auth:sanctum');
+
+Route::get('/VerAsesorias/{IdAlumno}/{TipoUsuario}',[AsesoriasReportesController::class,'VerAsesorias'])->middleware('auth:sanctum');
+Route::get('/VerAsesoriasPorDia/{IdAlumno}/{TipoUsuario}/{Dia}',[AsesoriasReportesController::class,'VerAsesoriasPorDia'])->middleware('auth:sanctum');
+Route::get('/VerAsesoriasPorMateria/{IdAlumno}/{TipoUsuario}/{IdMateria}',[AsesoriasReportesController::class,'VerAsesoriasPorMateria'])->middleware('auth:sanctum');
+Route::get('/VerAsesoriasPorModalidad/{IdAlumno}/{TipoUsuario}/{Modalidad}',[AsesoriasReportesController::class,'VerAsesoriasPorModalidad'])->middleware('auth:sanctum');
+Route::get('/VerAsesoriasPorHorario/{IdAlumno}/{TipoUsuario}/{HoraInicial}/{HoraFinal}',[AsesoriasReportesController::class,'VerAsesoriasPorHorario'])->middleware('auth:sanctum');
+Route::get('/VerAsesoriasPorEstado/{IdAlumno}/{TipoUsuario}/{Estado}',[AsesoriasReportesController::class,'VerAsesoriasPorEstado'])->middleware('auth:sanctum');
