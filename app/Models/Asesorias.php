@@ -14,4 +14,21 @@ class Asesorias extends Model
     ];
 
     protected $hidden = [];
+
+
+    public function asesor()
+{
+    return $this->belongsTo(Asesores::class, 'IdAsesor', 'IdAsesor'); 
+}
+
+public function asesorado()
+{
+    return $this->belongsTo(Asesorados::class, 'IdAsesorado', 'IdAsesorado'); 
+}
+public function solicitud()
+{
+    return $this->belongsTo(SolicitudesAsesoria::class, 'IdSolicitudAsesoria', 'IdSolicitudAsesoria'); 
+}
+
+
 }

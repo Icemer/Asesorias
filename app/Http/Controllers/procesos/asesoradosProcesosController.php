@@ -59,4 +59,16 @@ class asesoradosProcesosController extends Controller
     ], 201);
 }
 
+
+    public function eliminarFavorito($asesorId)
+{
+    // Obtener el asesorado logeado
+    $asesorado = Auth::user()->asesorado;
+
+    // Eliminar el asesor favorito
+    $asesorado->favoritos()->detach($asesorId);
+
+    return response()->json(['message' => 'Asesor eliminado de favoritos'], 200);
+}
+
 }

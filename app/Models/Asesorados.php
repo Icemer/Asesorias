@@ -16,7 +16,12 @@ class Asesorados extends Model
     protected $hidden = [];
     
     public function usuario() {
-        return $this->belongsTo(User::class, 'NoCuenta', 'usuario');
+        return $this->belongsTo(User::class, 'NoCuenta', 'Usuario');
     }
     
+     public function favoritos()
+    {
+        return $this->belongsToMany(Asesores::class, 'asesores_favoritos', 'IdAsesorado', 'IdAsesor')
+                    ->withTimestamps();
+    }
 }

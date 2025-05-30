@@ -8,7 +8,7 @@ use App\Http\Controllers\AsesoresController;
 use App\Http\Controllers\procesos\HorariosProcesosController;
 use App\Http\Controllers\procesos\asesoradosProcesosController;
 use App\Http\Controllers\MateriaAsesorController;
-
+use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\reportes\HorarioReportesController;
 use App\Http\Controllers\reportes\AsesoresReportesController;
 use App\Http\Controllers\reportes\asesoradoReportesController;
@@ -52,7 +52,7 @@ Route::get('/VerSolicitudesAsesor',[AsesoresReportesController::class,'VerSolici
 Route::get('/VerHistorialAsesorias',[AsesoresReportesController::class,'VerHistorialAsesorias'])->middleware('auth:sanctum');
 
 Route::post('/AgregarAsesorFavorito',[asesoradosProcesosController::class,'AgregarUsuarioFavorito'])->middleware('auth:sanctum');
-
+Route::delete('/EliminarAsesorFavorito/{asesor}', [AsesoradosProcesosController::class, 'eliminarFavorito'])->middleware('auth:sanctum');
 Route::get('/VerAsesoresFavoritos',[asesoradoReportesController::class,'VerAsesoresFavoritos'])->middleware('auth:sanctum');
 
 Route::get('/VerAsesoresPorCarrera/{IdCarrera}',[AsesoresReportesController::class,'VerAsesoresPorCarrera'])->middleware('auth:sanctum');
@@ -72,3 +72,8 @@ Route::get('/VerAsesoriasPorMateria/{IdAlumno}/{TipoUsuario}/{IdMateria}',[Aseso
 Route::get('/VerAsesoriasPorModalidad/{IdAlumno}/{TipoUsuario}/{Modalidad}',[AsesoriasReportesController::class,'VerAsesoriasPorModalidad'])->middleware('auth:sanctum');
 Route::get('/VerAsesoriasPorHorario/{IdAlumno}/{TipoUsuario}/{HoraInicial}/{HoraFinal}',[AsesoriasReportesController::class,'VerAsesoriasPorHorario'])->middleware('auth:sanctum');
 Route::get('/VerAsesoriasPorEstado/{IdAlumno}/{TipoUsuario}/{Estado}',[AsesoriasReportesController::class,'VerAsesoriasPorEstado'])->middleware('auth:sanctum');
+
+
+Route::get('/notificaciones', [NotificacionController::class, 'index'])->middleware('auth:sanctum');
+Route::post('/notificaciones/marcar-todas', [NotificacionController::class, 'marcarLeidas'])->middleware('auth:sanctum');
+

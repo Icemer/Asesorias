@@ -23,6 +23,9 @@ use App\Models\Carreras;
 use App\Models\MotivosCancelacionSolicitudAsesoria;
 use App\Models\MotivosCancelacionAsesoria;
 use App\Notifications\SolicitudAsesoriaRecibida;
+use App\Notifications\AsesoriaCancelada;
+use App\Notifications\AsesoriaConfirmada;
+use Illuminate\Support\Facades\Notification;
 use App\Models\MateriasAsesor;
 use App\Traits\NombreCompletoTrait;
 use App\Traits\CrearUsuarioTrait;
@@ -251,6 +254,11 @@ class ProcesosController extends Controller
 
             //Se hacen los cambios en la BD
             DB::commit();
+            // Obtener usuario receptor: el asesorado
+            $receptor = $asesoria->solicitud->asesorado->usuario;
+
+            // Enviar notificación
+            $receptor->notify(new AsesoriaConfirmada($asesoria));
 
             return response()->json([
                 'mensaje' => 'Asesoria confirmada o rechazada exitosamente.',
@@ -315,11 +323,12 @@ class ProcesosController extends Controller
             DB::beginTransaction();
 
             //Buscamos la Asesoria para tener los datos de la misma
-            $Asesoria = Asesorias::find($request->IdAsesoria);
-            if (!$Asesoria) {
-                return response()->json(['error' => 'Asesoria no encontrada.'], 404);
-            }
+           $Asesoria = Asesorias::with([
+            'solicitud.asesor.usuario',
+            'solicitud.asesorado.usuario'
+        ])->find($request->IdAsesoria);
 
+            
             // Actualizar registro en la tabla de asesorias a Cancelada
             $Asesoria->EstadoAsesoria = 'C';
             $Asesoria->save();
@@ -335,6 +344,23 @@ class ProcesosController extends Controller
 
             //Se hacen los cambios en la BD
             DB::commit();
+            // Obtener usuario actual (quien canceló)
+            $usuarioActual = Auth::user()->Usuario;
+
+            $usuarioAsesor    = $Asesoria->solicitud->asesor->NoCuenta;
+            $usuarioAsesorado = $Asesoria->solicitud->asesorado->NoCuenta;
+
+            $receptor = $usuarioActual === $usuarioAsesor
+                ? $Asesoria->solicitud->asesorado->usuario
+                : $Asesoria->solicitud->asesor->usuario;
+            if (!$receptor) {
+    return response()->json([
+        'error' => 'El asesorado no tiene usuario asociado en la tabla users'
+    ], 500);
+}
+
+            $receptor->notify(new AsesoriaCancelada($Asesoria));
+
 
             return response()->json([
                 'mensaje' => 'La asesoria fue cancelada exitosamente.',
