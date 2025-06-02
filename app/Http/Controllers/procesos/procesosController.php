@@ -12,6 +12,7 @@ use App\Http\Requests\CalificarAsesorRequest;
 use App\Http\Requests\CalificarAsesoradoRequest;
 use App\Http\Requests\CalificarAsesoriaRequest;
 use App\Http\Requests\ConfirmarEvidenciaRequest;
+use App\Http\Requests\SubirEvidenciaRequest;
 use App\Models\User;
 use App\Models\Alumnos;
 use App\Models\Asesores;
@@ -35,6 +36,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Notifications\RegistroExitoso;
+
+use Illuminate\Support\Facades\Storage; //Para guardar la Evidencia
 
 
 use Carbon\Carbon; //Para unir la fecha y la hora
@@ -477,7 +480,7 @@ class ProcesosController extends Controller
         }
     }
 
-    //Procesos Confirmar Evidencia de la asesoria ---------------------------------------------------------------------------------------------------------------------
+    //Procesos Confirmar/Subir Evidencia de la asesoria ---------------------------------------------------------------------------------------------------------------------
 
     public function ConfirmarEvidencia(ConfirmarEvidenciaRequest $request)
     {
@@ -512,6 +515,41 @@ class ProcesosController extends Controller
             return response()->json([
                 'error' => 'Error al evaluar la evidencia de la asesoria.',
                 'detalles' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function SubirEvidencia(SubirEvidenciaRequest $request)
+    {
+
+        try {
+            //Se inicia una transaccion donde tiene que completarse todo para que los cambios se guarden en la base de datos, si algo falla no hay cambios
+            DB::beginTransaction();
+
+            // Obtener el archivo y guardarlo en 'public/evidencias'
+            $rutaArchivo = $request->Archivo->store('evidencias', 'public');
+
+            // Obtener la URL pública
+            $url = Storage::url($rutaArchivo);
+
+            // Guardar en la base de datos
+            $asesoria = Asesorias::find($request->IdAsesoria);
+            $asesoria->Evidencia = $url;
+            $asesoria->EstadoEvidencia = 'P'; //Por si fue rechazada antes
+            $asesoria->save();
+
+            //Se hacen los cambios en la BD
+            DB::commit();
+
+            return response()->json([
+                'mensaje' => 'Evidencia subida correctamente.',
+                'url' => $url
+            ], 201);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'error' => 'Error al subir la evidencia.',
+                'detalle' => $e->getMessage()
             ], 500);
         }
     }

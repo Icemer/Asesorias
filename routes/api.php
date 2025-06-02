@@ -75,6 +75,7 @@ Route::get('/VerAsesoriasPorEstado/{IdAlumno}/{TipoUsuario}/{Estado}',[Asesorias
 Route::get('/VerAsesoriasPorEstadoEvidencia/{IdAlumno}/{TipoUsuario}/{Estado}',[AsesoriasReportesController::class,'VerAsesoriasPorEstadoEvidencia'])->middleware('auth:sanctum');
 Route::get('/VerAsesoriasPorCarrera/{Carrera}',[AsesoriasReportesController::class,'VerAsesoriasPorCarrera'])->middleware('auth:sanctum');
 
+Route::post('/SubirEvidencia', [ProcesosController::class, 'SubirEvidencia'])->middleware('auth:sanctum');
 Route::post('/ConfirmarEvidencia', [ProcesosController::class, 'ConfirmarEvidencia'])->middleware('auth:sanctum');
 
 Route::get('/notificaciones', [NotificacionController::class, 'index'])->middleware('auth:sanctum');
