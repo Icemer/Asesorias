@@ -180,21 +180,16 @@ class ProcesosController extends Controller
             $Asesorado = Asesorados::where('NoCuenta', $NoCuenta)->first();
             $IdAsesorado = $Asesorado->IdAsesorado;
             $nombreAsesorado = $Asesorado->Nombre;
-            //Se extraen datos de la solicitud
-            $IdAsesor = $request->IdAsesor;
-            $Dia = $request->Dia;
-            $IdMateriaAsesor = $request->IdMateriaAsesor;
-            $IdHorarioAsesor = $request->IdHorarioAsesor;
-            $Modalidad = $request->Modalidad;
+
             // Crear Solicitar Asesoria
             $SolicitarAsesoria = SolicitudesAsesoria::create([
                 'IdAsesorado' => $IdAsesorado,
-                'IdAsesor' => $IdAsesor,
-                'Dia' => $Dia,
-                'IdMateriaAsesor'=>$IdMateriaAsesor,
-                'IdHorarioAsesor' => $IdHorarioAsesor,
+                'IdAsesor' => $request->IdAsesor,
+                'Dia' => $request->Dia,
+                'IdMateriaAsesor'=> $request->IdMateriaAsesor,
+                'IdHorarioAsesor' => $request->IdHorarioAsesor,
                 'EstadoSolicitud' => 'P',
-                'Modalidad' => $Modalidad,
+                'Modalidad' => $request->Modalidad,
             ]);
 
             //Se hacen los cambios en la BD
