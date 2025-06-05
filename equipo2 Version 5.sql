@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: May 22, 2025 at 10:31 PM
+-- Generation Time: Jun 05, 2025 at 06:56 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -433,7 +433,7 @@ CREATE TABLE `asesorias` (
 --
 
 INSERT INTO `asesorias` (`IdAsesoria`, `IdSolicitudAsesoria`, `EstadoAsesoria`, `CalificacionAsesoria`, `CalificacionAsesor`, `CalificacionAsesorado`, `Evidencia`, `EstadoEvidencia`, `MotivoCancelacionEvidencia`, `created_at`, `updated_at`) VALUES
-(2, 1, 'C', 7, 8, 10, 'Sin evidencia', 'P', 'Sin motivo', '2025-05-18 05:17:06', '2025-05-19 00:29:52');
+(2, 1, 'C', 7, 8, 10, '/storage/evidencias/IKgqGKf71Z6A39aVNKGjwKqRVtAZprnTUH7d2Jzu.jpg', 'P', 'Se ve borrosa la imagen', '2025-05-18 05:17:06', '2025-06-03 03:45:37');
 
 -- --------------------------------------------------------
 
@@ -3249,7 +3249,8 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (8, 'App\\Models\\User', 30, 'JoseCruz@gmail.com', 'b60f4380dcb40758dbeeeda77f878cbd1572f6331a4c2de6966914de31d70061', '[\"*\"]', '2025-04-20 06:06:34', NULL, '2025-04-20 05:37:38', '2025-04-20 06:06:34'),
 (9, 'App\\Models\\User', 21, 'icemer1404@gmail.com', 'ef677499756e1dfb7cb64f721bdd5cede5510be094650dd124fa800e462932bb', '[\"*\"]', '2025-05-18 04:57:19', NULL, '2025-05-18 04:54:57', '2025-05-18 04:57:19'),
 (10, 'App\\Models\\User', 28, 'DaniaCruz@gmail.com', 'a5ac61afed0f7c0cc7f3eb7549ca6e7c5449a04bb0975b901318f1b91efc545f', '[\"*\"]', '2025-05-21 10:42:20', NULL, '2025-05-18 04:58:54', '2025-05-21 10:42:20'),
-(11, 'App\\Models\\User', 29, 'RobertoRomero@gmail.com', '9aab3f5cfd79e99cdbc8303954802e22b78f0fa494f8d516ebc04c1a4c11de4c', '[\"*\"]', '2025-05-21 09:31:30', NULL, '2025-05-21 09:19:58', '2025-05-21 09:31:30');
+(11, 'App\\Models\\User', 29, 'RobertoRomero@gmail.com', '9aab3f5cfd79e99cdbc8303954802e22b78f0fa494f8d516ebc04c1a4c11de4c', '[\"*\"]', '2025-05-21 09:31:30', NULL, '2025-05-21 09:19:58', '2025-05-21 09:31:30'),
+(12, 'App\\Models\\User', 29, 'RobertoRomero@gmail.com', '210bee7554284f0bf219dddb39dedcadc2bdacc028d1ae3a77b51ca04ea97671', '[\"*\"]', '2025-06-03 03:45:36', NULL, '2025-05-25 05:56:40', '2025-06-03 03:45:36');
 
 -- --------------------------------------------------------
 
@@ -3271,6 +3272,7 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
+('FXf7BFmGJzcYjO9IyOEU4IXwBgv7MnAhLbDC80zC', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiRThRd3p2WWpTVjFiNnJwd2dDazdlR1NOaXZqM1FEbnhKMFJmYWF2YiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MzM6Imh0dHA6Ly9sb2NhbGhvc3QvQXNlc29yaWFzL3B1YmxpYyI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1748127303),
 ('pFMOAHhN5IvDKX7oi8ZT8hUCKRzv3inhmPOHXJ2B', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36 Edg/133.0.0.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiN2Y0YWlaWWZ1d0M3OFBhSjNuaVRMbUd2Y0JGaTZ3OHZJS3dvOGVTOSI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MzM6Imh0dHA6Ly9sb2NhbGhvc3QvYXNlc29yaWFzL3B1YmxpYyI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1740090746),
 ('tBsuvdSpasJCyKOWHB7w59JXRmAExgWafcCifnJI', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36 Edg/134.0.0.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoidzIzOE55S0FFV0NvWkNoSWFnSk5weHplM2ZtSlJHRjZTOXkwV093cCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDI6Imh0dHA6Ly9sb2NhbGhvc3QvQXNlc29yaWFzL3B1YmxpYy9yZWdpc3RlciI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1742229669);
 
@@ -3625,7 +3627,7 @@ ALTER TABLE `motivo_cancelacion_asesoria`
 -- AUTO_INCREMENT for table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT for table `solicitudes_asesoria`
